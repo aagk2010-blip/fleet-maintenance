@@ -925,6 +925,10 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .rental-card{border-radius:16px!important;box-shadow:0 2px 10px rgba(13,27,42,.06),0 1px 2px rgba(13,27,42,.04)!important;border:1px solid rgba(124,58,237,.10)!important}
 .rental-card:hover,.rental-card.touch-active{box-shadow:0 18px 36px rgba(124,58,237,.18)!important;border-color:rgba(124,58,237,.22)!important}
 
+.hr-sec-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:none;background:#fff;color:#334155;border-radius:14px;padding:11px 4px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 1px 4px rgba(13,27,42,.08)}
+.hr-sec-btn.active{background:linear-gradient(135deg,#0d1b2a,#1e3a5f);color:#fff}
+.hr-sec-btn .hr-sec-cnt{background:rgba(100,116,139,.18);border-radius:20px;padding:1px 9px;font-size:12px}
+.hr-sec-btn.active .hr-sec-cnt{background:rgba(255,255,255,.25)}
 .emp-subtab-btn{flex:1;border:none;background:transparent;padding:9px 10px;border-radius:11px;font-family:inherit;font-size:13px;font-weight:700;color:var(--gray);cursor:pointer;transition:all .18s ease}
 .emp-subtab-btn.active{background:white;color:var(--primary);box-shadow:0 2px 6px rgba(13,27,42,.12)}
 #employees-subtabs .emp-subtab-btn{font-size:12px;padding:9px 3px;white-space:nowrap}
@@ -1802,12 +1806,19 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
   </div></div>
   
   <div id="view-employees" style="display:none"><div style="padding:14px">
-    <div id="employees-subtabs" style="display:flex;gap:8px;margin-bottom:12px;background:#eef1f5;padding:4px;border-radius:14px">
+    <div id="emp-hr-top-banner"></div>
+    <div id="hr-sections" style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="hr-sec-btn active" data-sec="company" onclick="switchHrSection('company')"><span class="hr-sec-ico">🔧</span><span class="hr-sec-txt">موظفو الورشة</span><span class="hr-sec-cnt" id="hr-sec-count-co">0</span></button>
+      <button class="hr-sec-btn" data-sec="site" onclick="switchHrSection('site')"><span class="hr-sec-ico">🏗️</span><span class="hr-sec-txt">موظفو الموقع</span><span class="hr-sec-cnt" id="hr-sec-count-si">0</span></button>
+      <button class="hr-sec-btn" data-sec="contractor" onclick="switchHrSection('contractor')"><span class="hr-sec-ico">🚜</span><span class="hr-sec-txt">موظفو المقاول</span><span class="hr-sec-cnt" id="hr-sec-count-ct">0</span></button>
+    </div>
+    <div id="employees-subtabs" style="display:flex;gap:8px;margin-bottom:10px;background:#eef1f5;padding:4px;border-radius:14px">
       <button class="emp-subtab-btn active" data-subtab="employees" onclick="switchEmployeesSubTab('employees')">👥 <span class="i18n-label" data-en="Employees" data-ar="الموظفين"></span></button>
       <button class="emp-subtab-btn" data-subtab="attendance" onclick="switchEmployeesSubTab('attendance')">📋 الحضور</button>
       <button class="emp-subtab-btn" data-subtab="salaries" onclick="switchEmployeesSubTab('salaries')">💰 الرواتب</button>
-      <button class="emp-subtab-btn" data-subtab="drivers" onclick="switchEmployeesSubTab('drivers')">👨‍✈️ <span class="i18n-label" data-en="Drivers" data-ar="السائقين"></span></button>
+      <button class="emp-subtab-btn" data-subtab="drivers" onclick="switchEmployeesSubTab('drivers')">👨‍✈️ سائقو الشركة</button>
     </div>
+    <div id="hr-type-chips" style="display:flex;gap:6px;margin-bottom:10px"></div>
 
     <div id="emp-panel-employees">
       <div class="search-box"><span>🔍</span><input type="text" id="search-employee" placeholder="Search by employee name... / بحث باسم الموظف..." oninput="debouncedRefresh()"></div>
@@ -1815,7 +1826,7 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
         <select id="employee-project-filter" onchange="debouncedRefresh()" style="flex:1;border:none;outline:none;font-family:inherit;background:white;border-radius:30px;padding:10px 16px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,0.05);cursor:pointer">
           <option value="">🏗️ كل المواقع</option>
         </select>
-        <select id="employee-type-filter" onchange="debouncedRefresh()" style="flex:1;border:none;outline:none;font-family:inherit;background:white;border-radius:30px;padding:10px 16px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,0.05);cursor:pointer">
+        <select id="employee-type-filter" onchange="debouncedRefresh()" style="display:none;flex:1;border:none;outline:none;font-family:inherit;background:white;border-radius:30px;padding:10px 16px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,0.05);cursor:pointer">
           <option value="">👤 معين وسركي</option>
           <option value="معين">📌 معين</option>
           <option value="سركي">🧾 سركي</option>
@@ -1859,7 +1870,8 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
 
     <div id="emp-panel-salaries" style="display:none">
       <div style="display:flex;gap:6px;margin-bottom:6px"><input type="month" id="emp-sal-month" onchange="empSalRender()" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-family:inherit;font-size:14px;font-weight:700;text-align:center;box-sizing:border-box"><button id="emp-sal-lock-btn" onclick="empSalToggleLock()" style="display:none;border:none;border-radius:10px;padding:0 12px;background:#fee2e2;color:#991b1b;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap">🔒 قفل المدة</button></div>
-      <div id="emp-sal-range" style="font-size:11.5px;color:#475569;text-align:center;margin-bottom:10px"></div>
+      <div id="emp-sal-range" style="font-size:11.5px;color:#475569;text-align:center;margin-bottom:8px"></div>
+      <div id="emp-sal-cfgbar"></div>
       <div id="emp-sal-summary"></div>
       <div style="display:flex;gap:8px;margin-bottom:10px">
         <button class="big-btn" style="margin:0;flex:1;font-size:12.5px;padding:10px 4px;background:linear-gradient(135deg,#0284c7,#075985)" onclick="empSalPull()">🔗 سحب الحضور للكل</button>
@@ -1873,6 +1885,35 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
       <div id="emp-sal-queue"></div>
       <div class="search-box"><span>🔍</span><input type="text" id="emp-sal-search" placeholder="بحث باسم الموظف..." oninput="empSalRender()"></div>
       <div id="emp-sal-list"></div>
+    </div>
+
+    <div id="emp-panel-site" style="display:none">
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input type="month" id="site-month" onchange="siteRender()" style="flex:1;border:none;outline:none;font-family:inherit;background:white;border-radius:30px;padding:10px 16px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,0.05)">
+        <button onclick="openAttendanceDaysImportModal()" style="border:none;background:linear-gradient(135deg,#0284c7,#075985);color:#fff;border-radius:30px;padding:10px 14px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap">📥 استيراد</button>
+        <button onclick="siteExportWages()" style="border:none;background:linear-gradient(135deg,#059669,#047857);color:#fff;border-radius:30px;padding:10px 14px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap">📤 ملف الأجور</button>
+      </div>
+      <div class="search-box"><span>🔍</span><input type="text" id="site-search" placeholder="بحث بالاسم أو الكود أو رقم البطاقة أو المهنة..." oninput="siteRender()"></div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <select id="site-foreman" onchange="siteRender()" style="flex:1;border:none;outline:none;font-family:inherit;background:white;border-radius:30px;padding:9px 12px;font-size:12.5px;box-shadow:0 1px 3px rgba(0,0,0,0.05)"><option value="">👷 كل الريسية</option></select>
+        <select id="site-prof" onchange="siteRender()" style="flex:1;border:none;outline:none;font-family:inherit;background:white;border-radius:30px;padding:9px 12px;font-size:12.5px;box-shadow:0 1px 3px rgba(0,0,0,0.05)"><option value="">🛠️ كل المهن</option></select>
+        <select id="site-status" onchange="siteRender()" style="flex:1;border:none;outline:none;font-family:inherit;background:white;border-radius:30px;padding:9px 12px;font-size:12.5px;box-shadow:0 1px 3px rgba(0,0,0,0.05)"><option value="">الكل</option><option value="مستمر">مستمر</option><option value="تصفية">تصفية</option><option value="غير مستمر">غير مستمر</option></select>
+      </div>
+      <div id="site-months" style="margin-bottom:4px"></div>
+      <div id="site-range" style="font-size:11.5px;color:#475569;text-align:center;margin-bottom:8px"></div>
+      <div id="site-stats" style="display:flex;gap:6px;margin-bottom:10px"></div>
+      <div id="site-list"></div>
+    </div>
+
+    <div id="emp-panel-contractor" style="display:none">
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <input type="month" id="ctr-month" onchange="hrContractorRender()" style="flex:1;border:none;outline:none;font-family:inherit;background:white;border-radius:30px;padding:10px 16px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,0.05)">
+        <select id="ctr-contractor" onchange="hrContractorRender()" style="flex:1;border:none;outline:none;font-family:inherit;background:white;border-radius:30px;padding:10px 16px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,0.05);cursor:pointer"><option value="">🏢 كل المقاولين</option></select>
+      </div>
+      <div class="search-box"><span>🔍</span><input type="text" id="ctr-search" placeholder="بحث باسم السائق أو المعدة أو المقاول..." oninput="hrContractorRender()"></div>
+      <div id="ctr-range" style="font-size:11.5px;color:#475569;text-align:center;margin-bottom:8px"></div>
+      <div id="ctr-stats" style="display:flex;gap:8px;margin-bottom:10px"></div>
+      <div id="ctr-list"></div>
     </div>
 
     <div id="emp-panel-drivers" style="display:none">
@@ -2174,6 +2215,15 @@ html:not([data-theme="dark"]) #view-home #home-hr-section div[style*="font-size:
           <div style="font-size:11.5px; color:var(--gray); line-height:1.5">استيراد أذون الصرف المسحوبة من SAP وربطها تلقائيًا بكل معدة</div>
         </div>
         <button onclick="openIssueVoucherImportModal()" style="padding:9px 16px; border:none; border-radius:10px; background:linear-gradient(135deg,#0284c7,#075985); color:white; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; flex-shrink:0; white-space:nowrap">📂 رفع</button>
+      </div>
+
+      <div style="background:white; border-radius:16px; padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); border:1px solid #dbeafe">
+        <div style="width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg,#4f46e5,#3730a3); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0">📋</div>
+        <div style="flex:1; min-width:0">
+          <div style="font-weight:800; font-size:14px; color:#0d1b2a; margin-bottom:2px">موظفو الموقع — تحديث شهري</div>
+          <div style="font-size:11.5px; color:var(--gray); line-height:1.5">تحديث بيانات الشهر بالكامل من كشف الحضور (1/0) أو ملف الأجور: كل شهر مستقل بموظفيه، والبيانات القديمة للشهر نفسه بتتبدّل</div>
+        </div>
+        <button onclick="openAttendanceDaysImportModal()" style="padding:9px 16px; border:none; border-radius:10px; background:linear-gradient(135deg,#0284c7,#075985); color:white; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; flex-shrink:0; white-space:nowrap">📂 اختيار الملف</button>
       </div>
 
 <div id="import-preview" style="display:none; background:white; border-radius:18px; padding:16px; margin-bottom:16px"><div class="section-title" style="margin-bottom:12px">📋 معاينة البيانات</div><div id="preview-content" class="import-preview"></div><div class="grid-2" style="margin-top:16px; gap:10px"><button id="confirm-import-btn" class="save-btn" style="margin:0; background:linear-gradient(135deg,#0284c7,#075985)">✅ تأكيد الاستيراد</button><button id="cancel-import-btn" class="save-btn" style="margin:0; background:var(--gray)">❌ <span class="i18n-label" data-en="Cancel" data-ar="إلغاء"></span></button></div></div>
@@ -4635,6 +4685,7 @@ let fbDb = null;
 let equipmentData = [];
 let driversData = [];
 let employeesData = [];
+var siteEmployeesData = [];
 let fuelData = [];
 var currentFuelPrices = { diesel: 0, gasoline: 0 };
 // مدة الاحتفاظ بسجلات GPS ومراجعات المعدات وسجلات التعديل/النقل والوقود وتقارير الصيانة قبل الحذف التلقائي (TTL)
@@ -6166,7 +6217,7 @@ function attachFirebaseListeners() {
     });
 
     listen('employees', function(snapshot) {
-        employeesData = snapshotToArray(snapshot);
+        hrSplitEmployees(snapshotToArray(snapshot));
         debouncedRefresh();
         updateDriverSelects();
     });
@@ -10081,19 +10132,25 @@ function initEmployeeAttendancePage(empId) {
     tick(); setInterval(tick, 15000);
 
     // ---------- بدء / انتهاء العمل ----------
+    function apprNote() {
+        if (!rec || !rec.viaReq) return '';
+        if (rec.status === 'approved') return '<br>✅ <b>تم اعتماد تسجيلك</b>';
+        return '<br>📤 <b>بانتظار اعتماد الموارد البشرية</b> — لا يُحتسب الحضور قبل الموافقة';
+    }
     function applyState() {
         startBtn.disabled = false; endBtn.disabled = false;
         startBtn.textContent = '▶️ بدء العمل'; endBtn.textContent = '⏹️ انتهاء العمل';
+        if (rec && rec.viaReq && rec.status === 'rejected') { startBtn.style.display = ''; endBtn.style.display = 'none'; paint(st, '❌ تم رفض تسجيلك السابق من الموارد البشرية — تقدر تسجّل من جديد', 'err'); return; }
         if (!rec || !rec.startAt) { startBtn.style.display = ''; endBtn.style.display = 'none'; st.style.display = 'none'; return; }
         startBtn.style.display = 'none';
         if (!rec.endAt) {
             endBtn.style.display = '';
             var mins = Math.max(0, Math.round((Date.now() - new Date(rec.startAt)) / 60000));
-            paint(st, '🟢 بدأت العمل الساعة <b>' + hm(rec.startAt) + '</b><br>⏱️ مدة العمل حتى الآن: <b>' + dur(mins) + '</b>' + (rec.noLocation ? '<br>⚠️ بدون تحديد الموقع' : ''), 'ok');
+            paint(st, '🟢 بدأت العمل الساعة <b>' + hm(rec.startAt) + '</b><br>⏱️ مدة العمل حتى الآن: <b>' + dur(mins) + '</b>' + (rec.noLocation ? '<br>⚠️ بدون تحديد الموقع' : '') + apprNote(), 'ok');
         } else {
             endBtn.style.display = 'none';
             var tot = rec.totalMinutes != null ? rec.totalMinutes : Math.round((new Date(rec.endAt) - new Date(rec.startAt)) / 60000);
-            paint(st, '✅ تم تسجيل انتهاء عملك<br>🟢 ' + hm(rec.startAt) + ' → 🔴 ' + hm(rec.endAt) + '<br>⏱️ الإجمالي: <b>' + dur(tot) + '</b><br>شكرًا لك 🌟', 'ok');
+            paint(st, '✅ تم تسجيل انتهاء عملك<br>🟢 ' + hm(rec.startAt) + ' → 🔴 ' + hm(rec.endAt) + '<br>⏱️ الإجمالي: <b>' + dur(tot) + '</b>' + apprNote() + '<br>شكرًا لك 🌟', 'ok');
         }
     }
     setInterval(function() { if (rec && rec.startAt && !rec.endAt) applyState(); }, 60000);
@@ -10102,12 +10159,18 @@ function initEmployeeAttendancePage(empId) {
 
     if (typeof fbDb === 'undefined' || !fbDb) { paint(st, '❌ تعذّر الاتصال — حاول مرة أخرى', 'err'); return; }
     var dayRef = fbDb.ref('employeeAttendance/' + today + '/' + empId);
+    var qrReqRef = fbDb.ref('employeeAttendanceRequests/qr_' + today + '_' + empId);   // طلب حضور اليوم — ينتظر موافقة الموارد البشرية
+    function endWrite(upd) {
+        if (!rec || !rec.viaReq) return dayRef.update(upd);
+        return qrReqRef.once('value').then(function(s) { var cur = s.val() || {}; var pr = [qrReqRef.update(upd)]; if (cur.status === 'approved') pr.push(dayRef.update(upd)); return Promise.all(pr); });
+    }
     fbDb.ref('employees/' + empId).once('value').then(function(s) {
         var v = s.val();
         if (v && v.name) { name = v.name; nameEl.textContent = name; }
         if (v && v.status === 'منتهي الخدمة') { startBtn.disabled = true; endBtn.disabled = true; paint(st, 'هذا الرمز غير فعّال', 'err'); }
     }).catch(function() {});
     dayRef.once('value').then(function(s) { var v = s.val(); if (v && v.startAt) { rec = v; saveLocal(); applyState(); } }).catch(function() {});
+    qrReqRef.once('value').then(function(s) { var v = s.val(); if (v && v.startAt && !(rec && rec.startAt && !rec.viaReq)) { v.viaReq = true; rec = v; saveLocal(); applyState(); } }).catch(function() {});
 
     function getPos(cb) {
         if (!navigator.geolocation) return cb(null);
@@ -10118,10 +10181,10 @@ function initEmployeeAttendancePage(empId) {
     startBtn.onclick = function() {
         startBtn.disabled = true; startBtn.textContent = '⏳ جاري التسجيل...';
         getPos(function(pos) {
-            var r = { empId: empId, name: name, date: today, startAt: new Date().toISOString(), source: 'qr' };
+            var r = { empId: empId, name: name, date: today, startAt: new Date().toISOString(), source: 'qr', kind: 'qr', status: 'pending', requestedAt: new Date().toISOString() };
             if (pos) { r.lat = pos.coords.latitude; r.lng = pos.coords.longitude; r.acc = Math.round(pos.coords.accuracy || 0); } else { r.noLocation = true; }
             var slow = slowNote();
-            dayRef.set(r).then(function() { clearTimeout(slow); rec = r; saveLocal(); applyState(); })
+            qrReqRef.set(r).then(function() { clearTimeout(slow); r.viaReq = true; rec = r; saveLocal(); applyState(); })
                 .catch(function() { clearTimeout(slow); applyState(); paint(st, '❌ فشل التسجيل — تأكد من الاتصال وحاول مرة أخرى، أو أبلغ المسؤول.', 'err'); });
         });
     };
@@ -10133,7 +10196,7 @@ function initEmployeeAttendancePage(empId) {
             var upd = { endAt: endAt, totalMinutes: Math.max(0, Math.round((new Date(endAt) - new Date(rec.startAt)) / 60000)) };
             if (pos) { upd.endLat = pos.coords.latitude; upd.endLng = pos.coords.longitude; upd.endAcc = Math.round(pos.coords.accuracy || 0); }
             var slow = slowNote();
-            dayRef.update(upd).then(function() { clearTimeout(slow); rec = Object.assign({}, rec, upd); saveLocal(); applyState(); })
+            endWrite(upd).then(function() { clearTimeout(slow); rec = Object.assign({}, rec, upd); saveLocal(); applyState(); })
                 .catch(function() { clearTimeout(slow); applyState(); paint(st, '❌ فشل تسجيل الانتهاء — تأكد من الاتصال وحاول مرة أخرى.', 'err'); });
         });
     };
@@ -10186,14 +10249,16 @@ function initEmployeeAttendancePage(empId) {
 
 // ===== جهة الموارد البشرية: مراجعة طلبات الموظفين =====
 function renderEmpAttRequestsBadge() {
-    var el = document.getElementById('emp-att-requests-banner');
+    var top = document.getElementById('emp-hr-top-banner'), old = document.getElementById('emp-att-requests-banner');
+    var el = top || old;
+    if (top && old) old.innerHTML = '';
     if (!el) return;
     var allowed = currentUser && (currentUser.role === 'admin' || hasPermission('all') || canEdit('employees'));
     var pending = (empAttRequests || []).filter(function(r) { return r.status === 'pending'; });
     try { if (typeof renderHomeHrSection === 'function') renderHomeHrSection(); } catch (e) {}
     if (!allowed || !pending.length) { el.innerHTML = ''; return; }
-    el.innerHTML = '<button onclick="openEmpAttRequestsModal()" style="width:100%;padding:10px 12px;margin-bottom:10px;background:linear-gradient(135deg,#f59e0b,#d97706);color:white;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">' +
-        '📥 طلبات تسجيل ساعات الموظفين بانتظار المراجعة <span style="background:rgba(255,255,255,.25);border-radius:20px;padding:1px 8px">' + pending.length + '</span></button>';
+    el.innerHTML = '<button onclick="openEmpAttRequestsModal()" style="width:100%;padding:11px 12px;margin-bottom:10px;background:linear-gradient(135deg,#f59e0b,#d97706);color:white;border:none;border-radius:12px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer">' +
+        '📥 طلبات حضور بانتظار موافقتك <span style="background:rgba(255,255,255,.3);border-radius:20px;padding:1px 9px">' + pending.length + '</span></button>';
 }
 function openEmpAttRequestsModal() {
     var old = document.getElementById('emp-att-req-overlay'); if (old) old.remove();
@@ -10203,12 +10268,19 @@ function openEmpAttRequestsModal() {
     overlay.id = 'emp-att-req-overlay';
     overlay.style.cssText = 'position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:500px;height:100%;background:rgba(0,0,0,0.5);z-index:10060;display:flex;align-items:flex-end;justify-content:center;direction:rtl;font-family:Cairo,Tahoma,sans-serif';
     function dur(m) { m = m || 0; return Math.floor(m / 60) + 'س ' + (m % 60) + 'د'; }
+    function timeLine(r) {
+        if (r.kind !== 'qr') return '🟢 ' + escapeHtml(r.inTime || '—') + ' → 🔴 ' + escapeHtml(r.outTime || '—') + ' | ⏱️ ' + dur(r.totalMinutes);
+        var hm = function(iso) { try { return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return '—'; } };
+        var mins = r.totalMinutes != null ? r.totalMinutes : (r.endAt ? Math.round((new Date(r.endAt) - new Date(r.startAt)) / 60000) : null);
+        return '📲 QR • 🟢 ' + hm(r.startAt) + ' → 🔴 ' + (r.endAt ? hm(r.endAt) : '<span style="color:#d97706">لسه ما انتهاش</span>') + (mins != null ? ' | ⏱️ ' + dur(mins) : '') +
+            (r.lat ? ' | <a href="https://maps.google.com/?q=' + r.lat + ',' + r.lng + '" target="_blank" style="color:#0284c7">📍 الموقع</a>' : (r.noLocation ? ' | ⚠️ بدون موقع' : ''));
+    }
     function row(r) {
         var emp = employeesData.find(function(e) { return e.id === r.empId; });
         return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:10px">' +
             '<div style="font-weight:700;font-size:13.5px;color:#0d1b2a">👷 ' + escapeHtml((emp && emp.name) || r.name || '—') + '</div>' +
             '<div style="font-size:12px;color:#6b7a8d;margin:2px 0 8px">' + escapeHtml((emp && emp.title) || '') + ' · 📅 ' + escapeHtml(r.date || '') + '</div>' +
-            '<div style="font-size:12.5px;color:#0d1b2a;background:white;border-radius:9px;padding:7px 9px;margin-bottom:9px">🟢 ' + escapeHtml(r.inTime || '—') + ' → 🔴 ' + escapeHtml(r.outTime || '—') + ' | ⏱️ ' + dur(r.totalMinutes) + '</div>' +
+            '<div style="font-size:12.5px;color:#0d1b2a;background:white;border-radius:9px;padding:7px 9px;margin-bottom:9px">' + timeLine(r) + '</div>' +
             '<div style="display:flex;gap:6px">' +
             '<button data-ea-action="approve" data-ea-id="' + r.id + '" style="flex:1;padding:8px;background:linear-gradient(135deg,#059669,#047857);color:white;border:none;border-radius:9px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer">✅ اعتماد</button>' +
             '<button data-ea-action="reject" data-ea-id="' + r.id + '" style="flex:1;padding:8px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:white;border:none;border-radius:9px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer">❌ رفض</button>' +
@@ -10233,15 +10305,18 @@ function approveEmpAttRequest(id) {
     var req = (empAttRequests || []).find(function(r) { return r.id === id; });
     if (!req) return;
     var reviewer = (currentUser && (currentUser.name || currentUser.username)) || 'مشرف';
-    var inD = new Date(req.date + 'T' + req.inTime + ':00'), outD = new Date(req.date + 'T' + req.outTime + ':00');
-    if (outD <= inD) outD = new Date(outD.getTime() + 86400000);
-    var mins = Math.round((outD - inD) / 60000);
+    var isQr = req.kind === 'qr';
+    var inD = isQr ? new Date(req.startAt) : new Date(req.date + 'T' + req.inTime + ':00');
+    var outD = isQr ? (req.endAt ? new Date(req.endAt) : null) : new Date(req.date + 'T' + req.outTime + ':00');
+    if (!isQr && outD <= inD) outD = new Date(outD.getTime() + 86400000);
+    var mins = outD ? Math.round((outD - inD) / 60000) : null;
     var ref = fbDb.ref('employeeAttendance/' + req.date + '/' + req.empId);
     ref.once('value').then(function(s) {
         var rec = Object.assign({}, s.val() || {}, {
-            empId: req.empId, name: req.name || '', date: req.date, startAt: inD.toISOString(), endAt: outD.toISOString(),
-            totalMinutes: mins, source: 'request', approvedBy: reviewer, approvedAt: new Date().toISOString()
+            empId: req.empId, name: req.name || '', date: req.date, startAt: inD.toISOString(), endAt: outD ? outD.toISOString() : null,
+            totalMinutes: mins, source: isQr ? 'qr' : 'request', approvedBy: reviewer, approvedAt: new Date().toISOString()
         });
+        if (isQr) ['lat', 'lng', 'acc', 'noLocation', 'endLat', 'endLng', 'endAcc'].forEach(function(k) { if (req[k] !== undefined) rec[k] = req[k]; });
         return ref.set(rec);
     }).then(function() {
         return fbDb.ref('employeeAttendanceRequests/' + id).update({ status: 'approved', reviewedAt: new Date().toISOString(), reviewedByName: reviewer });
@@ -10974,16 +11049,32 @@ function populateEmployeeLocationsDatalist() {
 // ===== راتب الموظف بالمدد الشهرية (المدة من 21 إلى 20) =====
 var EMP_PERIOD_CLOSE_DAY = 20; // آخر يوم في المدة، والمدة الجديدة تبدأ يوم 21
 function empPad2(n) { return (n < 10 ? '0' : '') + n; }
-function empOvertime(workDays) { return Math.round((parseFloat(workDays) || 0) * 0.15 * 100) / 100; }
+// ===== نسب الرواتب (قابلة للتعديل في أي وقت من «⚙️ نسب الرواتب») =====
+function empPct(k) { var v = parseFloat(EMP_HR_CFG[k]); return isNaN(v) ? ({ areaPct: 25, otPct: 15, taxPct: 0, prodPct: 60 }[k] || 0) : v; }
+// المدة المقفولة بالنظام الجديد تحتفظ بالنسب وقت القفل، والمفتوحة تتبع الإعدادات الحالية
+function empRecPct(e, k) { return (e && e.locked && e.calcV === 2 && e[k] != null) ? (parseFloat(e[k]) || 0) : empPct(k); }
+function empOvertime(workDays, e) { return Math.round((parseFloat(workDays) || 0) * empRecPct(e, 'otPct')) / 100; }
+function empAreaDays(workDays, e) { return Math.round((parseFloat(workDays) || 0) * empRecPct(e, 'areaPct')) / 100; }
+function empTaxIsOwn(e) { return e.taxOverride === true || (e.taxOverride === undefined && (parseFloat(e.taxPercent) || 0) > 0); }
+// الراتب = (أيام العمل + بدل منطقة % + إضافي %) × اليومية − ضريبة % من الإجمالي
 function empSalaryTotals(e) {
     var n = function(v) { return parseFloat(v) || 0; };
     var r2 = function(v) { return Math.round(v * 100) / 100; };
-    var ot = e.overtimeManual ? n(e.overtimeDays) : empOvertime(e.workDays);
-    var days = r2(n(e.workDays) + n(e.nightDays) + n(e.productivityDays) + n(e.areaDays) + ot);
-    var gross = r2(days * n(e.dailyWage));
-    var tax = (e.taxPercent != null) ? r2(gross * n(e.taxPercent) / 100) : n(e.tax);
+    var legacy = !!(e.locked && e.calcV !== 2);   // مدد اتقفلت قبل النظام الجديد: تفضل بنفس حسابها القديم
+    var wd = n(e.workDays), wage = n(e.dailyWage);
+    var otP = legacy ? 15 : empRecPct(e, 'otPct'), arP = legacy ? null : empRecPct(e, 'areaPct');
+    var ot = e.overtimeManual ? n(e.overtimeDays) : r2(wd * otP / 100);
+    var area = (legacy || e.areaManual) ? n(e.areaDays) : r2(wd * arP / 100);
+    var extra = n(e.nightDays) + n(e.productivityDays);
+    var days = r2(wd + extra + area + ot);
+    var gross = r2(days * wage);
+    var taxPct, tax;
+    if (legacy) { taxPct = (e.taxPercent != null) ? n(e.taxPercent) : null; tax = (e.taxPercent != null) ? r2(gross * n(e.taxPercent) / 100) : n(e.tax); }
+    else { taxPct = empTaxIsOwn(e) ? n(e.taxPercent) : empRecPct(e, 'taxPct'); tax = r2(gross * taxPct / 100); }
     var late = n(e.lateDeduct);
-    return { days: days, ot: ot, gross: gross, tax: tax, late: late, total: r2(gross - tax - late) };
+    return { days: days, ot: ot, area: area, otPct: e.overtimeManual ? null : otP, areaPct: (legacy || e.areaManual) ? null : arP, taxPct: taxPct,
+        base: r2(wd * wage), areaAmt: r2(area * wage), otAmt: r2(ot * wage), extraAmt: r2(extra * wage),
+        gross: gross, tax: tax, late: late, total: r2(gross - tax - late) };
 }
 function empMoney(v) { return (Math.round((parseFloat(v) || 0) * 100) / 100).toLocaleString('en-US'); }
 // المدة المسماة بشهر النهاية: شهر 10 = من 21/09 إلى 20/10
@@ -11029,11 +11120,11 @@ function empLoadPeriodIntoForm(e, key) {
     set('employee-prod-days', rec ? (rec.productivityDays || '') : '');
     set('employee-area-days', rec ? (rec.areaDays || '') : '');
     set('employee-daily-wage', rec ? (rec.dailyWage || '') : (e ? empLastWage(e) : ''));
-    set('employee-tax', rec ? (rec.taxPercent != null ? (rec.taxPercent || '') : '') : '');
+    set('employee-tax', (rec && empTaxIsOwn(rec)) ? String(rec.taxPercent) : '');
     var oa = document.getElementById('employee-ot-auto'); if (oa) oa.checked = rec ? !rec.overtimeManual : true;
     set('employee-overtime-days', (rec && rec.overtimeManual) ? (rec.overtimeDays || '') : '');
     window.EMP_FORM_LATE = rec ? (parseFloat(rec.lateDeduct) || 0) : 0;
-    var lk = document.getElementById('employee-link-att'); if (lk) lk.checked = rec ? !!rec.linkAtt : true;
+    var lk = document.getElementById('employee-link-att'); if (lk) lk.checked = rec ? !!rec.linkAtt : false;
     empSalaryRecalc();
     empSyncWorkDaysFromAttendance();
 }
@@ -11047,9 +11138,12 @@ function empSalaryRecalc() {
     var autoEl = document.getElementById('employee-ot-auto'), auto = !autoEl || autoEl.checked;
     var otEl = document.getElementById('employee-overtime-days');
     if (otEl) { otEl.readOnly = auto; otEl.style.background = auto ? '#f1f5f9' : ''; if (auto) otEl.value = empOvertime(g('employee-work-days')) || ''; }
-    var ot = auto ? empOvertime(g('employee-work-days')) : g('employee-overtime-days');
-    var gross = Math.round((g('employee-work-days') + g('employee-night-days') + g('employee-prod-days') + g('employee-area-days') + ot) * g('employee-daily-wage') * 100) / 100;
-    var taxPct = g('employee-tax'), tax = Math.round(gross * taxPct) / 100, lateF = window.EMP_FORM_LATE || 0, net = Math.round((gross - tax - lateF) * 100) / 100;
+    var wd = g('employee-work-days'), arEl = document.getElementById('employee-area-days');
+    if (arEl) { arEl.readOnly = auto; arEl.style.background = auto ? '#f1f5f9' : ''; if (auto) arEl.value = empAreaDays(wd) || ''; }
+    var ot = auto ? empOvertime(wd) : g('employee-overtime-days'), area = auto ? empAreaDays(wd) : g('employee-area-days');
+    var gross = Math.round((wd + g('employee-night-days') + g('employee-prod-days') + area + ot) * g('employee-daily-wage') * 100) / 100;
+    var tEl = document.getElementById('employee-tax');
+    var taxPct = (tEl && tEl.value !== '') ? g('employee-tax') : empPct('taxPct'), tax = Math.round(gross * taxPct) / 100, lateF = window.EMP_FORM_LATE || 0, net = Math.round((gross - tax - lateF) * 100) / 100;
     var out = document.getElementById('employee-total-salary');
     if (out) out.textContent = empMoney(net) + ' ج.م';
     var br = document.getElementById('employee-salary-break');
@@ -11082,7 +11176,7 @@ function empSalaryCardHtml(e, key) {
         '<div><div class="detail-label">📅 أيام العمل</div><div class="detail-value">' + f(rec.workDays) + '</div></div>' +
         '<div><div class="detail-label">🌙 أيام السهر</div><div class="detail-value">' + f(rec.nightDays) + '</div></div>' +
         '<div><div class="detail-label">⚡ أيام الإنتاجية</div><div class="detail-value">' + f(rec.productivityDays) + '</div></div>' +
-        '<div><div class="detail-label">📍 بدل المنطقة (أيام)</div><div class="detail-value">' + f(rec.areaDays) + '</div></div>' +
+        '<div><div class="detail-label">📍 بدل المنطقة (أيام)</div><div class="detail-value">' + f(t.area) + '</div></div>' +
         '<div><div class="detail-label">⏱️ الإضافي</div><div class="detail-value">' + t.ot + ' يوم</div></div>' +
         '<div><div class="detail-label">💵 اليومية</div><div class="detail-value">' + empMoney(rec.dailyWage) + ' ج.م</div></div></div>' +
         (t.late ? '<div style="font-size:12px;color:#b45309;margin-bottom:6px">⏰ خصم التأخير: <b>−' + empMoney(t.late) + '</b>' + (rec.lateMinutes ? ' (' + rec.lateMinutes + ' دقيقة)' : '') + '</div>' : '') +
@@ -11127,7 +11221,7 @@ function sendEmployeeSalaryWhatsApp(id, key) {
         '📅 أيام العمل: ' + f(rec.workDays) + '\n' +
         '🌙 أيام السهر: ' + f(rec.nightDays) + '\n' +
         '⚡ أيام الإنتاجية: ' + f(rec.productivityDays) + '\n' +
-        '📍 بدل المنطقة (أيام): ' + f(rec.areaDays) + '\n' +
+        '📍 بدل المنطقة (أيام): ' + f(t.area) + '\n' +
         (t.ot ? '⏱️ الإضافي: ' + t.ot + ' يوم\n' : '') +
         '📊 إجمالي الأيام: ' + t.days + '\n' +
         '💵 اليومية: ' + empMoney(rec.dailyWage) + ' ج.م\n' +
@@ -11255,7 +11349,8 @@ window.empBulkSyncAttendance = empBulkSyncAttendance;
 // ===== صفحة الموارد البشرية: تبويب الحضور + تبويب الرواتب =====
 var empAttFilter = '', empSalPendingRender = false, empSalSeq = 0, empSalQueue = null, empHrInited = false;
 function empHrVisibleEmployees() {
-    return (employeesData || []).filter(employeeIsUnassigned).filter(empSiteOk).sort(function(a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ar'); });
+    var tf = (document.getElementById('employee-type-filter') || {}).value || '';
+    return (employeesData || []).filter(employeeIsUnassigned).filter(empSiteOk).filter(function(e) { return !tf || e.employmentType === tf; }).sort(function(a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ar'); });
 }
 function empHrPanelsRender() {
     if (!empHrInited) {
@@ -11264,6 +11359,7 @@ function empHrPanelsRender() {
         var box = document.getElementById('emp-sal-list');
         if (box) box.addEventListener('focusout', function() { if (empSalPendingRender) setTimeout(function() { empSalPendingRender = false; empSalRender(); }, 120); });
     }
+    try { hrChromeRender(); if (employeesActiveSubTab === 'contractor') hrContractorRender(); if (employeesActiveSubTab === 'site') siteRender(); } catch (e) {}
     if (employeesActiveSubTab === 'employees') { try { empAlertsRender(); if (Date.now() - EMP_ALERT_TS > 300000) { EMP_ALERT_TS = Date.now(); empAlertsLoadAbsent(); } } catch (e) {} }
     if (employeesActiveSubTab === 'attendance') empAttRender();
     else if (employeesActiveSubTab === 'salaries') empSalRender();
@@ -11373,7 +11469,7 @@ function empSalRender() {
         .catch(function() { if (seq === empSalSeq) empSalPaint(key, null); });
 }
 function empSalView(e, key, d) {
-    var rec = empAllPeriods(e)[key], linked = rec ? !!rec.linkAtt : true;
+    var rec = empAllPeriods(e)[key], linked = rec ? !!rec.linkAtt : false;
     var v = Object.assign({ workDays: 0, nightDays: 0, productivityDays: 0, areaDays: 0, dailyWage: parseFloat(empLastWage(e)) || 0 }, rec || {});
     if (linked && d && !(rec && rec.locked)) v.workDays = empCountAttendance(d, e.id).present;
     if (d && !(rec && rec.locked)) empApplyLate(v, d, e.id);
@@ -11382,35 +11478,48 @@ function empSalView(e, key, d) {
 function empSalPaint(key, d) {
     var box = document.getElementById('emp-sal-list'); if (!box) return;
     var rng = empPeriodRange(key), q = ((document.getElementById('emp-sal-search') || {}).value || '').trim();
-    var all = empHrVisibleEmployees(), net = 0, missing = 0, unsaved = 0, locked = empPeriodLocked(key);
+    var all = empHrVisibleEmployees(), net = 0, gross = 0, taxS = 0, missing = 0, unsaved = 0, locked = empPeriodLocked(key);
     var rows = all.map(function(e) {
         var o = empSalView(e, key, d);
         if (!o.v.dailyWage) missing++;
         if (!o.rec) unsaved++;
-        net += o.t.total;
+        net += o.t.total; gross += o.t.gross; taxS += o.t.tax;
         if (q && !(e.name || '').includes(q)) return '';
-        var fld = function(label, f, val, ro, warn) {
-            return '<div><div style="font-size:10px;color:#64748b;margin-bottom:2px">' + label + '</div><input type="number" inputmode="decimal" min="0" step="any" ' + (ro || locked ? 'readonly ' : '') + 'data-emp="' + e.id + '" data-f="' + f + '" value="' + (val ? val : '') + '" placeholder="0" onchange="empSalInline(this)" style="width:100%;box-sizing:border-box;padding:7px 4px;border:1px solid ' + (warn ? '#dc2626' : '#cbd5e1') + ';border-radius:8px;font-family:inherit;font-size:13px;text-align:center;' + (ro || locked ? 'background:#f1f5f9;' : '') + '"></div>';
+        var fld = function(label, f, val, o2) {
+            o2 = o2 || {};
+            var ro = o2.ro || locked;
+            return '<div><div style="font-size:10.5px;color:#64748b;margin-bottom:2px;font-weight:700">' + label + '</div><input type="number" inputmode="decimal" min="0" step="any" ' + (ro ? 'readonly ' : '') + 'data-emp="' + e.id + '" data-f="' + f + '" value="' + (val ? val : '') + '" placeholder="' + (o2.ph || '0') + '" onchange="empSalInline(this)" onkeydown="empSalEnter(event,this)" style="width:100%;box-sizing:border-box;padding:' + (o2.big ? '11px 4px' : '7px 4px') + ';border:1px solid ' + (o2.warn ? '#dc2626' : '#cbd5e1') + ';border-radius:9px;font-family:inherit;font-size:' + (o2.big ? '18px;font-weight:800' : '13px') + ';text-align:center;' + (ro ? 'background:#f1f5f9;' : '') + '"></div>';
         };
-        return '<div style="background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(13,27,42,.08)">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">' +
-            '<div style="min-width:0"><div style="font-weight:800;font-size:13.5px;color:#0d1b2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(e.name || '') + '</div>' +
+        var ownTax = empTaxIsOwn(o.v);
+        return '<div style="background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:9px;box-shadow:0 1px 4px rgba(13,27,42,.08)">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px">' +
+            '<div style="min-width:0"><div style="font-weight:800;font-size:14px;color:#0d1b2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(e.name || '') + '</div>' +
             '<div style="font-size:11px;color:#64748b">' + escapeHtml([e.title, e.employmentType].filter(Boolean).join(' • ')) + (o.rec ? '' : ' • <span style="color:#d97706;font-weight:700">لم يُحفظ</span>') + '</div></div>' +
-            '<div style="text-align:left"><div style="font-size:10px;color:#64748b">صافي الراتب</div><div id="sal-net-' + e.id + '" style="font-weight:800;font-size:16px;color:#047857">' + empMoney(o.t.total) + '</div></div></div>' +
-            '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' +
-            fld((o.linked ? '🔗 ' : '') + 'أيام العمل', 'workDays', o.v.workDays, o.linked, false) + fld('🌙 سهر', 'nightDays', o.v.nightDays, false, false) + fld('⚡ إنتاجية', 'productivityDays', o.v.productivityDays, false, false) +
-            fld('📍 بدل منطقة', 'areaDays', o.v.areaDays, false, false) + fld('💵 اليومية', 'dailyWage', o.v.dailyWage, false, !o.v.dailyWage) + fld('🧾 ضرايب %', 'taxPercent', o.v.taxPercent, false, false) + '</div>' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px">' +
-            '<div id="sal-line-' + e.id + '" style="font-size:11px;color:#475569">' + empSalLine(o.t, o.v) + '</div>' +
-            '<div style="display:flex;gap:6px;flex-shrink:0"><button onclick="empSalToggleLink(\'' + e.id + '\')" title="ربط/فك ربط الحضور" style="border:none;background:#e0f2fe;border-radius:8px;padding:6px 9px;font-size:13px;cursor:pointer">' + (o.linked ? '🔗' : '✏️') + '</button>' +
-            '<button onclick="sendEmployeeSalaryWhatsApp(\'' + e.id + '\',\'' + key + '\')" style="border:none;background:#dcfce7;border-radius:8px;padding:6px 9px;font-size:13px;cursor:pointer">📲</button></div></div></div>';
+            '<div style="text-align:left;flex-shrink:0"><div style="font-size:10px;color:#64748b">صافي الراتب</div><div id="sal-net-' + e.id + '" style="font-weight:800;font-size:17px;color:#047857">' + empMoney(o.t.total) + '</div></div></div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+            fld((o.linked ? '🔗 ' : '✍️ ') + 'عدد أيام العمل', 'workDays', o.v.workDays, { ro: o.linked, big: true }) +
+            fld('💵 اليومية', 'dailyWage', o.v.dailyWage, { big: true, warn: !o.v.dailyWage }) + '</div>' +
+            '<div id="sal-line-' + e.id + '" style="margin-top:8px">' + empSalLine(o.t, o.v) + '</div>' +
+            '<details style="margin-top:8px"><summary style="font-size:11.5px;color:#475569;cursor:pointer;font-weight:700">⋯ سهر / إنتاجية / ضريبة خاصة بالموظف</summary>' +
+            '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px">' + fld('🌙 سهر', 'nightDays', o.v.nightDays) + fld('⚡ إنتاجية', 'productivityDays', o.v.productivityDays) +
+            fld('🧾 ضريبة خاصة %', 'taxPercent', ownTax ? o.v.taxPercent : '', { ph: empPct('taxPct') + '% (عام)' }) + '</div></details>' +
+            '<div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px">' +
+            '<button onclick="empSalToggleLink(\'' + e.id + '\')" title="' + (o.linked ? 'تحويل أيام العمل لإدخال يدوي' : 'سحب أيام العمل من سجل الحضور') + '" style="border:none;background:#e0f2fe;color:#075985;border-radius:8px;padding:6px 10px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer">' + (o.linked ? '🔗 مربوط بالحضور' : '📥 سحب من الحضور') + '</button>' +
+            '<button onclick="sendEmployeeSalaryWhatsApp(\'' + e.id + '\',\'' + key + '\')" style="border:none;background:#dcfce7;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer">📲</button></div></div>';
     });
     var rg = document.getElementById('emp-sal-range');
     if (rg) rg.innerHTML = '🗓️ من ' + empFmtDate(rng.start) + ' إلى ' + empFmtDate(rng.end) + (d ? ' • أيام العمل 🔗 من الحضور الفعلي' : ' • ⚠️ تعذّر قراءة الحضور');
+    var cb = document.getElementById('emp-sal-cfgbar');
+    if (cb) {
+        var chip = function(x) { return '<span style="background:#eef2ff;color:#3730a3;border-radius:20px;padding:4px 10px;font-size:11.5px;font-weight:800">' + x + '</span>'; };
+        cb.innerHTML = '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px">' +
+            chip('📍 بدل منطقة ' + empPct('areaPct') + '%') + chip('⚡ إضافي ' + empPct('otPct') + '%') + chip('🧾 ضريبة ' + empPct('taxPct') + '%') +
+            (empCanMark() ? '<button onclick="empPayCfgDialog()" style="border:none;background:#4f46e5;color:#fff;border-radius:20px;padding:5px 12px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer">⚙️ تعديل النسب</button>' : '') + '</div>';
+    }
     var lb = document.getElementById('emp-sal-lock-btn');
     if (lb) { lb.style.display = hasPermission('all') ? '' : 'none'; lb.textContent = locked ? '🔓 فتح المدة' : '🔒 قفل المدة'; lb.style.background = locked ? '#dcfce7' : '#fee2e2'; lb.style.color = locked ? '#166534' : '#991b1b'; }
     var sm = document.getElementById('emp-sal-summary');
-    if (sm) sm.innerHTML = (locked ? '<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:12.5px;font-weight:800">🔒 المدة مقفولة — الأرقام ثابتة، والإرسال بالواتساب شغال</div>' : '') + '<div style="display:flex;gap:8px;margin-bottom:10px"><div style="flex:2;background:linear-gradient(135deg,#059669,#047857);color:#fff;border-radius:14px;padding:10px 12px"><div style="font-size:11px;opacity:.9">إجمالي رواتب المدة (صافي)</div><div style="font-size:20px;font-weight:800">' + empMoney(net) + ' ج.م</div></div>' +
+    if (sm) sm.innerHTML = (locked ? '<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:12.5px;font-weight:800">🔒 المدة مقفولة — الأرقام ثابتة، والإرسال بالواتساب شغال</div>' : '') + '<div style="display:flex;gap:8px;margin-bottom:10px"><div style="flex:2;background:linear-gradient(135deg,#059669,#047857);color:#fff;border-radius:14px;padding:10px 12px"><div style="font-size:11px;opacity:.9">إجمالي رواتب المدة (صافي)</div><div style="font-size:20px;font-weight:800">' + empMoney(net) + ' ج.م</div><div style="font-size:10.5px;opacity:.9;margin-top:2px">قبل الضريبة ' + empMoney(gross) + ' • ضريبة ' + empMoney(taxS) + '</div></div>' +
         '<div style="flex:1;background:#fff;border-radius:14px;padding:10px 8px;text-align:center;box-shadow:0 1px 4px rgba(13,27,42,.08)"><div style="font-size:11px;color:#64748b">موظفين</div><div style="font-size:18px;font-weight:800">' + all.length + '</div></div>' +
         '<div style="flex:1;background:' + (missing ? '#fef2f2' : '#fff') + ';border-radius:14px;padding:10px 8px;text-align:center;box-shadow:0 1px 4px rgba(13,27,42,.08)"><div style="font-size:11px;color:#64748b">بدون يومية</div><div style="font-size:18px;font-weight:800;color:' + (missing ? '#dc2626' : '#0d1b2a') + '">' + missing + '</div></div></div>' +
         (unsaved ? '<div style="font-size:11.5px;color:#92400e;background:#fffbeb;border-radius:10px;padding:7px 10px;margin-bottom:10px">⚠️ ' + unsaved + ' موظف لسه ما اتحفظلهمش راتب للمدة دي — اضغط «سحب الحضور للكل» أو عدّل أي خانة.</div>' : '');
@@ -11419,7 +11528,14 @@ function empSalPaint(key, d) {
     try { empProjCostRender(); } catch (err) {}
 }
 function empSalLine(t, v) {
-    return 'إجمالي ' + t.days + ' يوم' + (t.ot ? ' (إضافي ' + t.ot + ')' : '') + ' × ' + empMoney(v.dailyWage) + (t.tax ? ' − ضرايب ' + empMoney(t.tax) : '') + (t.late ? ' − تأخير ' + empMoney(t.late) : '');
+    var cell = function(lbl, val, clr) { return '<div style="background:#f8fafc;border-radius:8px;padding:5px 2px"><div style="font-size:9.5px;color:#64748b;line-height:1.3">' + lbl + '</div><div style="font-weight:800;font-size:12.5px;color:' + (clr || '#0d1b2a') + '">' + empMoney(val) + '</div></div>'; };
+    var pc = function(p) { return p == null ? '' : ' ' + p + '%'; };
+    return '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center">' +
+        cell('أساسي (' + (parseFloat(v.workDays) || 0) + ' يوم)', t.base) + cell('📍 بدل منطقة' + pc(t.areaPct), t.areaAmt, '#0369a1') + cell('⚡ إضافي' + pc(t.otPct), t.otAmt, '#b45309') + cell('الإجمالي', t.gross) + '</div>' +
+        '<div style="font-size:11.5px;color:#475569;margin-top:5px;text-align:center">' +
+        (t.extraAmt ? '🌙 سهر وإنتاجية +' + empMoney(t.extraAmt) + ' • ' : '') +
+        (t.tax ? '🧾 ضريبة' + pc(t.taxPct) + ' = −' + empMoney(t.tax) : '🧾 بدون ضريبة') +
+        (t.late ? ' • ⏰ تأخير −' + empMoney(t.late) : '') + ' ← <b style="color:#047857">الصافي ' + empMoney(t.total) + '</b></div>';
 }
 function empSalSave(e, key, rec, action) {
     var periods = empAllPeriods(e), before = periods[key], rng = empPeriodRange(key);
@@ -11435,7 +11551,7 @@ function empSalSave(e, key, rec, action) {
 }
 function empSalNewRec(e, key) {
     var rng = empPeriodRange(key);
-    return { workDays: 0, nightDays: 0, productivityDays: 0, areaDays: 0, dailyWage: parseFloat(empLastWage(e)) || 0, linkAtt: true, periodStart: rng.start, periodEnd: rng.end };
+    return { workDays: 0, nightDays: 0, productivityDays: 0, areaDays: 0, dailyWage: parseFloat(empLastWage(e)) || 0, linkAtt: false, periodStart: rng.start, periodEnd: rng.end };
 }
 function empSalInline(inp) {
     if (!empCanMark()) { showToast('⛔ غير مصرح', true); return; }
@@ -11446,14 +11562,40 @@ function empSalInline(inp) {
     var rng = empPeriodRange(key), cache = EMP_ATT_CACHE[rng.start + '|' + rng.end];
     var rec = Object.assign(empSalNewRec(e, key), empAllPeriods(e)[key] || {});
     var v = parseFloat(inp.value); if (isNaN(v) || v < 0) v = 0;
-    if (f === 'taxPercent') v = Math.min(100, v);
+    if (f === 'taxPercent') { rec.taxOverride = (inp.value !== ''); v = rec.taxOverride ? Math.min(100, v) : 0; }
     rec[f] = v;
     if (rec.linkAtt && cache) rec.workDays = empCountAttendance(cache.v, id).present;
     var t = empSalSave(e, key, rec);
     var n = document.getElementById('sal-net-' + id), l = document.getElementById('sal-line-' + id);
     if (n) n.textContent = empMoney(t.total);
-    if (l) l.textContent = empSalLine(t, rec);
+    if (l) l.innerHTML = empSalLine(t, rec);
     empSalPendingRender = true;
+}
+// Enter في خانة الأيام/اليومية ينقلك للموظف اللي بعده (إدخال سريع)
+function empSalEnter(ev, el) {
+    if (ev.key !== 'Enter') return;
+    ev.preventDefault();
+    var f = el.getAttribute('data-f'), list = Array.prototype.slice.call(document.querySelectorAll('#emp-sal-list input[data-f="' + f + '"]:not([readonly])'));
+    var nx = list[list.indexOf(el) + 1];
+    el.blur();
+    if (nx) setTimeout(function() { nx.focus(); try { nx.select(); } catch (e) {} }, 80);
+}
+function empPayCfgDialog() {
+    if (!empCanMark()) { showToast('⛔ غير مصرح', true); return; }
+    var inp = 'width:100%;margin-top:4px;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:15px;font-weight:700;box-sizing:border-box;font-family:inherit';
+    empDialog('⚙️ نسب الرواتب',
+        '<div style="font-size:12px;color:#64748b;margin-bottom:10px;line-height:1.8">الراتب = (أيام العمل + بدل المنطقة + الإضافي) × اليومية، ثم تُخصم الضريبة من الإجمالي.<br>أي تغيير يسري فورًا على كل المدد المفتوحة، والمدد المقفولة بتحتفظ بنسبها.</div>' +
+        '📍 بدل المنطقة % (من أيام العمل):<input id="pc-area" type="number" min="0" max="100" step="any" value="' + empPct('areaPct') + '" style="' + inp + '">' +
+        '<div style="margin-top:10px">⚡ الإضافي % (من أيام العمل):<input id="pc-ot" type="number" min="0" max="100" step="any" value="' + empPct('otPct') + '" style="' + inp + '"></div>' +
+        '<div style="margin-top:10px">🧾 الضريبة % (تُخصم من إجمالي المرتب):<input id="pc-tax" type="number" min="0" max="100" step="any" value="' + empPct('taxPct') + '" style="' + inp + '"></div>' +
+        '<div style="margin-top:10px">🏗️ أيام الإنتاج % لموظفي الموقع (Direct):<input id="pc-prod" type="number" min="0" max="100" step="any" value="' + empPct('prodPct') + '" style="' + inp + '"></div>',
+        [{ label: '✅ حفظ', bg: '#059669', color: '#fff', action: function() {
+            var get = function(id) { var v = parseFloat(document.getElementById(id).value); return (isNaN(v) || v < 0) ? 0 : Math.min(100, v); };
+            EMP_HR_CFG.areaPct = get('pc-area'); EMP_HR_CFG.otPct = get('pc-ot'); EMP_HR_CFG.taxPct = get('pc-tax'); EMP_HR_CFG.prodPct = get('pc-prod');
+            try { localStorage.setItem('empHrCfg', JSON.stringify(EMP_HR_CFG)); } catch (e) {}
+            try { fbDb.ref('appSettings/hrSettings').set(EMP_HR_CFG); } catch (e) {}
+            showToast('✅ اتحفظت نسب الرواتب'); refreshUI(); empSalRender();
+        } }, { label: 'إلغاء' }]);
 }
 function empSalToggleLink(id) {
     if (!empCanMark()) { showToast('⛔ غير مصرح', true); return; }
@@ -11514,7 +11656,7 @@ function empSalQueueRender() {
 function empSalQueueSend() { var q = empSalQueue; if (!q) return; sendEmployeeSalaryWhatsApp(q.ids[q.i], q.key); q.i++; empSalQueueRender(); }
 function empSalQueueSkip() { if (empSalQueue) { empSalQueue.i++; empSalQueueRender(); } }
 function empSalQueueStop() { empSalQueue = null; empSalQueueRender(); }
-Object.assign(window, { empAttShiftDay: empAttShiftDay, empAttSetFilter: empAttSetFilter, empAttRender: empAttRender, empAttMark: empAttMark, empAttMarkAllPresent: empAttMarkAllPresent, empSalRender: empSalRender, empSalInline: empSalInline, empSalToggleLink: empSalToggleLink, empSalPull: empSalPull, empSalQueueStart: empSalQueueStart, empSalQueueSend: empSalQueueSend, empSalQueueSkip: empSalQueueSkip, empSalQueueStop: empSalQueueStop });
+Object.assign(window, { empSalEnter: empSalEnter, empPayCfgDialog: empPayCfgDialog, empAttShiftDay: empAttShiftDay, empAttSetFilter: empAttSetFilter, empAttRender: empAttRender, empAttMark: empAttMark, empAttMarkAllPresent: empAttMarkAllPresent, empSalRender: empSalRender, empSalInline: empSalInline, empSalToggleLink: empSalToggleLink, empSalPull: empSalPull, empSalQueueStart: empSalQueueStart, empSalQueueSend: empSalQueueSend, empSalQueueSkip: empSalQueueSkip, empSalQueueStop: empSalQueueStop });
 
 function empFormStep(n) {
     var box = document.querySelector('#employee-modal .form-group'); if (!box) return;
@@ -11688,11 +11830,12 @@ function empSalToggleLock() {
                     empApplyLate(rec, d, e.id);
                     rec.overtimeDays = rec.overtimeManual ? (parseFloat(rec.overtimeDays) || 0) : empOvertime(rec.workDays);
                     var t = empSalaryTotals(rec); rec.totalSalary = t.total; rec.tax = t.tax;
+                    rec.calcV = 2; rec.otPct = empPct('otPct'); rec.areaPct = empPct('areaPct'); rec.taxPct = empPct('taxPct');
                     rec.locked = true; rec.lockedAt = nowIso; rec.lockedBy = empByWho();
                     periods[key] = rec;
                     if (!periods[next]) {
-                        var nrec = { workDays: 0, nightDays: 0, productivityDays: 0, areaDays: 0, dailyWage: rec.dailyWage, linkAtt: true, periodStart: nr.start, periodEnd: nr.end };
-                        if (rec.taxPercent != null) nrec.taxPercent = rec.taxPercent;
+                        var nrec = { workDays: 0, nightDays: 0, productivityDays: 0, areaDays: 0, dailyWage: rec.dailyWage, linkAtt: false, periodStart: nr.start, periodEnd: nr.end };
+                        if (empTaxIsOwn(rec)) { nrec.taxPercent = rec.taxPercent; nrec.taxOverride = true; }
                         periods[next] = nrec;
                     }
                     var dd = { id: e.id, salaryPeriods: periods, dailyWage: rec.dailyWage, updatedAt: nowIso }; if (e.ownerId) dd.ownerId = e.ownerId;
@@ -11724,7 +11867,7 @@ function empGroupByProject(rows) {
 function empSums(rows) {
     var s = { work: 0, night: 0, prod: 0, area: 0, ot: 0, days: 0, gross: 0, tax: 0, late: 0, net: 0 }, n = function(x) { return parseFloat(x) || 0; };
     rows.forEach(function(r) {
-        s.work += n(r.v.workDays); s.night += n(r.v.nightDays); s.prod += n(r.v.productivityDays); s.area += n(r.v.areaDays);
+        s.work += n(r.v.workDays); s.night += n(r.v.nightDays); s.prod += n(r.v.productivityDays); s.area += n(r.t.area);
         s.ot += r.t.ot; s.days += r.t.days; s.gross += r.t.gross; s.tax += r.t.tax; s.late += (r.t.late || 0); s.net += r.t.total;
     });
     Object.keys(s).forEach(function(k) { s[k] = Math.round(s[k] * 100) / 100; });
@@ -11770,7 +11913,7 @@ function empPayrollExcel() {
         if (!rows.length) { showToast('مفيش رواتب للمدة دي', true); return; }
         var head = ['م', 'اسم الموظف', 'المهنة', 'أيام العمل', 'سهر', 'إنتاجية', 'بدل منطقة', 'إضافي', 'إجمالي الأيام', 'اليومية', 'الإجمالي', 'ضرايب %', 'الضرايب', 'خصم تأخير', 'الصافي'];
         var aoa = [[COMPANY_NAME_AR + ' — كشف مرتبات'], ['المدة: من ' + empFmtDate(rng.start) + ' إلى ' + empFmtDate(rng.end) + ' (شهر ' + key + ')'], [], head], merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 14 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 14 } }];
-        var line = function(i, r) { var v = r.v, t = r.t; return [i, r.e.name || '', r.e.title || '', +v.workDays || 0, +v.nightDays || 0, +v.productivityDays || 0, +v.areaDays || 0, t.ot, t.days, +v.dailyWage || 0, t.gross, +v.taxPercent || 0, t.tax, t.late || 0, t.total]; };
+        var line = function(i, r) { var v = r.v, t = r.t; return [i, r.e.name || '', r.e.title || '', +v.workDays || 0, +v.nightDays || 0, +v.productivityDays || 0, t.area || 0, t.ot, t.days, +v.dailyWage || 0, t.gross, +v.taxPercent || 0, t.tax, t.late || 0, t.total]; };
         var sumLine = function(label, s) { return ['', label, '', s.work, s.night, s.prod, s.area, s.ot, s.days, '', s.gross, '', s.tax, s.late, s.net]; };
         empGroupByProject(rows).forEach(function(g) {
             aoa.push(['🏗️ ' + g.name]); merges.push({ s: { r: aoa.length - 1, c: 0 }, e: { r: aoa.length - 1, c: 14 } });
@@ -11796,7 +11939,7 @@ function empPayrollPDF() {
         var body = empGroupByProject(rows).map(function(g) {
             var s = empSums(g.rows);
             return '<h3>🏗️ ' + escapeHtml(g.name) + ' <span style="font-size:11px;font-weight:400;color:#64748b">(' + g.rows.length + ' موظف)</span></h3><table><thead><tr>' + th.map(function(x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' +
-                g.rows.map(function(r, i) { var v = r.v, t = r.t; return '<tr>' + td(i + 1) + '<td style="text-align:right">' + escapeHtml(r.e.name || '') + '</td>' + td(escapeHtml(r.e.title || '')) + td(+v.workDays || 0) + td(+v.nightDays || 0) + td(+v.productivityDays || 0) + td(+v.areaDays || 0) + td(t.ot) + td(t.days) + td(m(v.dailyWage)) + td(m(t.gross)) + td(m(t.tax)) + td(m(t.late || 0)) + td('<b>' + m(t.total) + '</b>') + '</tr>'; }).join('') +
+                g.rows.map(function(r, i) { var v = r.v, t = r.t; return '<tr>' + td(i + 1) + '<td style="text-align:right">' + escapeHtml(r.e.name || '') + '</td>' + td(escapeHtml(r.e.title || '')) + td(+v.workDays || 0) + td(+v.nightDays || 0) + td(+v.productivityDays || 0) + td(t.area || 0) + td(t.ot) + td(t.days) + td(m(v.dailyWage)) + td(m(t.gross)) + td(m(t.tax)) + td(m(t.late || 0)) + td('<b>' + m(t.total) + '</b>') + '</tr>'; }).join('') +
                 '<tr class="sub">' + td('') + td('إجمالي ' + escapeHtml(g.name)) + td('') + td(s.work) + td(s.night) + td(s.prod) + td(s.area) + td(s.ot) + td(s.days) + td('') + td(m(s.gross)) + td(m(s.tax)) + td(m(s.late)) + td(m(s.net)) + '</tr></tbody></table>';
         }).join('');
         var g = empSums(rows);
@@ -11810,7 +11953,7 @@ function empSlipHtml(r, key, rng) {
     return '<div class="slip"><div class="slip-h"><b>' + escapeHtml(COMPANY_NAME_AR) + '</b><span>كشف راتب — شهر ' + key + '</span></div>' +
         '<div style="margin-bottom:6px"><b>' + escapeHtml(r.e.name || '') + '</b> — ' + escapeHtml(r.e.title || '') + (r.e.projectSite ? ' — 🏗️ ' + escapeHtml(r.e.projectSite) : '') +
         '<div style="font-size:11.5px;color:#475569">المدة: من ' + empFmtDate(rng.start) + ' إلى ' + empFmtDate(rng.end) + '</div></div>' +
-        '<table>' + row('أيام العمل', f(v.workDays)) + row('أيام السهر', f(v.nightDays)) + row('أيام الإنتاجية', f(v.productivityDays)) + row('بدل المنطقة (أيام)', f(v.areaDays)) + (t.ot ? row('الإضافي (أيام)', t.ot) : '') +
+        '<table>' + row('أيام العمل', f(v.workDays)) + row('أيام السهر', f(v.nightDays)) + row('أيام الإنتاجية', f(v.productivityDays)) + row('بدل المنطقة (أيام)', f(t.area)) + (t.ot ? row('الإضافي (أيام)', t.ot) : '') +
         row('إجمالي الأيام', t.days) + row('اليومية', empMoney(v.dailyWage) + ' ج.م') + row('الإجمالي', empMoney(t.gross) + ' ج.م') +
         (t.tax ? row('الضرايب' + (v.taxPercent != null ? ' (' + f(v.taxPercent) + '%)' : ''), '− ' + empMoney(t.tax) + ' ج.م') : '') +
         (t.late ? row('خصم التأخير', '− ' + empMoney(t.late) + ' ج.م') : '') +
@@ -12022,7 +12165,7 @@ Object.assign(window, { empPayrollMenu: empPayrollMenu, empPayrollExcel: empPayr
 
 // ===== (7) تأخير الحضور + خصم التأخير =====
 var EMP_HR_CFG = (function() {
-    var d = { start: '08:00', grace: 15, hours: 8, autoDeduct: false, alertHour: 10 };
+    var d = { start: '08:00', grace: 15, hours: 8, autoDeduct: false, alertHour: 10, areaPct: 25, otPct: 15, taxPct: 0, prodPct: 60 };
     try { var c = JSON.parse(localStorage.getItem('empHrCfg') || 'null'); if (c) Object.keys(d).forEach(function(k) { if (c[k] !== undefined) d[k] = c[k]; }); } catch (e) {}
     return d;
 })();
@@ -12551,6 +12694,8 @@ function saveEmployee() {
     var _oa = document.getElementById('employee-ot-auto');
     _rec.overtimeManual = !!(_oa && !_oa.checked);
     _rec.overtimeDays = _rec.overtimeManual ? _nv('employee-overtime-days') : empOvertime(_rec.workDays);
+    _rec.areaManual = _rec.overtimeManual; if (!_rec.areaManual) _rec.areaDays = empAreaDays(_rec.workDays);
+    _rec.taxOverride = (document.getElementById('employee-tax').value !== '');
     var _tt = empSalaryTotals(_rec); _rec.totalSalary = _tt.total; _rec.tax = _tt.tax;
     _rec.periodStart = document.getElementById('employee-period-start').value || _rng.start;
     _rec.periodEnd = document.getElementById('employee-period-end').value || _rng.end;
@@ -19064,7 +19209,7 @@ function forceRefreshData() {
         filterAlternatives = toArr(results[7].val());
         transferLogs = toArr(results[8].val());
         changeLogs = toArr(results[9].val());
-        employeesData = toArr(results[10].val());
+        hrSplitEmployees(toArr(results[10].val()));
         equipmentChecksData = toArr(results[11].val());
         debouncedRefresh();
         updateBellCounter();
@@ -21652,6 +21797,7 @@ function refreshUI() {
 
         // فلترة السائقين
         var filtered = driversData.filter(function(d) {
+            if (hrIsContractorOnlyDriver(d.id)) return false;   // سائقو الإيجار في قسم «موظفو المقاول»
             // فلتر البحث
             if (search && !(d.name && d.name.includes(search))) return false;
             // فلتر الحالة
@@ -22766,19 +22912,103 @@ function updateEmployeesSubTabVisibility() {
     if (employeesActiveSubTab === 'salaries' && !canSeeSalaries) employeesActiveSubTab = 'employees';
 }
 
+// ===== الموارد البشرية: قسمان — موظفو الشركة (معين + سركي) وموظفو المقاول (سائقو معدات الإيجار) =====
+function hrIsContractorOnlyDriver(id) {
+    return (rentalData || []).some(function(r) { return r.driverId === id; }) && !(equipmentData || []).some(function(e) { return e.assignedDriver === id; });
+}
+function hrContractorDriverIds() {
+    var today = localDateStr(new Date()), seen = {};
+    (rentalData || []).forEach(function(r) { if (r.driverId && (!r.endDate || r.endDate >= today)) seen[r.driverId] = 1; });
+    return Object.keys(seen);
+}
+function switchHrSection(sec) {
+    if (sec === 'contractor' || sec === 'site') { switchEmployeesSubTab(sec); return; }
+    switchEmployeesSubTab((employeesActiveSubTab === 'contractor' || employeesActiveSubTab === 'site') ? 'employees' : employeesActiveSubTab);
+}
+function hrSetType(v) { var s = document.getElementById('employee-type-filter'); if (s) s.value = v; debouncedRefresh(); }
+function hrChromeRender() {
+    var base = (employeesData || []).filter(employeeIsUnassigned).filter(empSiteOk);
+    var cur = (document.getElementById('employee-type-filter') || {}).value || '';
+    var cnt = function(k) { return base.filter(function(e) { return !k || e.employmentType === k; }).length; };
+    var box = document.getElementById('hr-type-chips');
+    if (box) box.innerHTML = [['', '👥 الكل'], ['معين', '📌 معينين'], ['سركي', '🧾 سركي']].map(function(c) {
+        var on = cur === c[0];
+        return '<button onclick="hrSetType(\'' + c[0] + '\')" style="flex:1;border:none;border-radius:12px;padding:9px 6px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;background:' + (on ? '#0d1b2a' : '#fff') + ';color:' + (on ? '#fff' : '#334155') + ';box-shadow:0 1px 3px rgba(0,0,0,.06)">' + c[1] + ' <span style="opacity:.75">' + cnt(c[0]) + '</span></button>';
+    }).join('');
+    var a = document.getElementById('hr-sec-count-co'); if (a) a.textContent = base.length;
+    var b = document.getElementById('hr-sec-count-ct'); if (b) b.textContent = hrContractorDriverIds().length;
+    var si = document.getElementById('hr-sec-count-si'); if (si) si.textContent = (siteEmployeesData || []).length;
+}
+function hrContractorRender() {
+    var box = document.getElementById('ctr-list'); if (!box) return;
+    var mEl = document.getElementById('ctr-month'); if (!mEl.value) mEl.value = getCurrentCycleMonthStr();
+    var rg = getPeriodRange(mEl.value), today = localDateStr(new Date());
+    var q = (document.getElementById('ctr-search').value || '').trim();
+    var ctSel = document.getElementById('ctr-contractor'), ctVal = ctSel.value;
+    var ctName = function(r) { var c = (contractorsData || []).find(function(x) { return x.id === r.contractorId; }); return c ? c.name : (r.company || 'بدون مقاول'); };
+    var f1 = function(n) { return (Math.round(n * 10) / 10).toString(); };
+    var all = (rentalData || []).filter(function(r) { return (!r.startDate || r.startDate <= rg.to) && (!r.endDate || r.endDate >= rg.from); }).map(function(r) {
+        var d = driversData.find(function(x) { return x.id === r.driverId; }), eq = equipmentData.find(function(x) { return x.id === r.equipmentId; });
+        var dd = buildRentalDayEntries(r.id, rg.from, rg.to), sum = function(k) { return dd.records.reduce(function(s, x) { return s + (x[k] || 0); }, 0); };
+        return { r: r, d: d, eq: eq, ct: ctName(r), ctKey: r.contractorId || '__none', days: dd.records.length, basic: sum('basicHours'), extra: sum('extraHours'),
+            absent: dd.days.filter(function(x) { return x.status === 'absent'; }).length };
+    });
+    // قائمة المقاولين في الفلتر
+    var opts = {}; all.forEach(function(x) { opts[x.ctKey] = x.ct; });
+    ctSel.innerHTML = '<option value="">🏢 كل المقاولين</option>' + Object.keys(opts).sort(function(a, b) { return opts[a].localeCompare(opts[b], 'ar'); }).map(function(k) {
+        return '<option value="' + escapeHtml(k) + '"' + (k === ctVal ? ' selected' : '') + '>' + escapeHtml(opts[k]) + '</option>'; }).join('');
+    var rows = all.filter(function(x) {
+        if (ctVal && x.ctKey !== ctVal) return false;
+        if (!q) return true;
+        return [x.d && x.d.name, x.eq && x.eq.name, x.eq && x.eq.code, x.ct].join(' ').indexOf(q) !== -1;
+    });
+    var rgEl = document.getElementById('ctr-range'); if (rgEl) rgEl.textContent = '🗓️ دورة من ' + rg.from + ' إلى ' + rg.to;
+    var drivers = {}, days = 0, extra = 0, noDrv = 0;
+    rows.forEach(function(x) { if (x.d) drivers[x.d.id] = 1; else noDrv++; days += x.days; extra += x.extra; });
+    var card = function(bg, v, l) { return '<div style="flex:1;background:' + bg + ';color:#fff;border-radius:14px;padding:10px 6px;text-align:center"><div style="font-size:19px;font-weight:800">' + v + '</div><div style="font-size:10.5px;opacity:.9">' + l + '</div></div>'; };
+    document.getElementById('ctr-stats').innerHTML = card('linear-gradient(135deg,#0284c7,#075985)', Object.keys(drivers).length, 'سائق') + card('linear-gradient(135deg,#059669,#047857)', days, 'يوم عمل') + card('linear-gradient(135deg,#d97706,#b45309)', f1(extra), 'ساعة إضافي') + (noDrv ? card('linear-gradient(135deg,#dc2626,#b91c1c)', noDrv, 'بدون سائق') : '');
+    if (!rows.length) { box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:30px 10px">لا توجد عقود إيجار في هذه الدورة</div>'; return; }
+    var groups = {}; rows.forEach(function(x) { (groups[x.ct] = groups[x.ct] || []).push(x); });
+    var wa = function(ph) { var n = String(ph || '').replace(/\D/g, ''); if (n.charAt(0) === '0') n = '2' + n; return n; };
+    box.innerHTML = Object.keys(groups).sort(function(a, b) { return a.localeCompare(b, 'ar'); }).map(function(g) {
+        var list = groups[g].sort(function(a, b) { return String((a.d && a.d.name) || '').localeCompare(String((b.d && b.d.name) || ''), 'ar'); });
+        return '<div style="margin-bottom:14px"><div style="display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px"><div style="font-weight:800;font-size:14px;color:#0d1b2a">🏢 ' + escapeHtml(g) + '</div><div style="font-size:11.5px;color:#64748b">' + list.length + ' عقد</div></div>' +
+        list.map(function(x) {
+            var d = x.d, eq = x.eq, lic = '';
+            if (d && d.licenseExpiry) { var left = Math.round((new Date(d.licenseExpiry) - new Date(today)) / 86400000); lic = left < 0 ? '<span style="color:#dc2626;font-weight:700">🪪 رخصة منتهية</span>' : (left <= 30 ? '<span style="color:#d97706;font-weight:700">🪪 تنتهي بعد ' + left + ' يوم</span>' : ''); }
+            var cell = function(l, v, c) { return '<div style="flex:1;background:#f8fafc;border-radius:9px;padding:6px 2px;text-align:center"><div style="font-size:9.5px;color:#64748b">' + l + '</div><div style="font-weight:800;font-size:13px;color:' + (c || '#0d1b2a') + '">' + v + '</div></div>'; };
+            return '<div style="background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(13,27,42,.08)">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><div style="font-weight:800;font-size:14px;color:#0d1b2a">' + (d ? escapeHtml(d.name || '') : '<span style="color:#dc2626">⚠️ بدون سائق مسجّل</span>') + '</div>' +
+                '<div style="font-size:11.5px;color:#475569;margin-top:2px">🚜 ' + escapeHtml(eq ? ((eq.type ? eq.type + ' — ' : '') + (eq.name || '') + (eq.code ? ' (' + eq.code + ')' : '')) : (x.r.equipmentName || '—')) + '</div></div>' +
+                (d && d.status ? '<span style="font-size:10.5px;font-weight:800;border-radius:20px;padding:3px 9px;background:' + (d.status === 'نشط' ? '#dcfce7;color:#166534' : '#fee2e2;color:#991b1b') + '">' + escapeHtml(d.status) + '</span>' : '') + '</div>' +
+                '<div style="font-size:12px;color:#334155;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap">' + (d && d.phone ? '<span>📞 <span dir="ltr">' + escapeHtml(d.phone) + '</span></span>' : '<span style="color:#94a3b8">📞 لا يوجد رقم</span>') + lic + '</div>' +
+                '<div style="display:flex;gap:5px;margin-top:8px">' + cell('أيام العمل', x.days) + cell('أساسي', f1(x.basic)) + cell('إضافي', f1(x.extra), x.extra ? '#b45309' : '') + cell('غياب', x.absent, x.absent ? '#dc2626' : '') + '</div>' +
+                '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">' +
+                (d && d.phone ? '<a href="tel:' + escapeHtml(d.phone) + '" style="text-decoration:none;background:#e0f2fe;color:#075985;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:700">📞 اتصال</a><a href="https://wa.me/' + wa(d.phone) + '" target="_blank" style="text-decoration:none;background:#dcfce7;color:#166534;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:700">📲 واتساب</a>' : '') +
+                '<button onclick="showRentalReport(\'' + x.r.id + '\')" style="border:none;background:#ede9fe;color:#5b21b6;border-radius:9px;padding:7px 11px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer">📄 تقرير المعدة</button>' +
+                (d ? '<button onclick="openDriverDetail(\'' + d.id + '\')" style="border:none;background:#f1f5f9;color:#334155;border-radius:9px;padding:7px 11px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer">👤 بيانات السائق</button>' : '') + '</div></div>';
+        }).join('') + '</div>';
+    }).join('');
+}
 function switchEmployeesSubTab(tab) {
     var canAdmin = hasPermission('all') || canEdit('employees');
     if (tab === 'drivers' && !hasPermission('all') && !canView('drivers')) { showToast('غير مصرح بعرض السائقين', true); return; }
+    if (tab === 'site' && !hasPermission('all') && !canView('employees')) { showToast('غير مصرح بعرض موظفي الموقع', true); return; }
+    if (tab === 'contractor' && !hasPermission('all') && !canView('drivers') && !canView('rental')) { showToast('غير مصرح بعرض موظفي المقاول', true); return; }
     if ((tab === 'employees' || tab === 'attendance' || tab === 'salaries') && !hasPermission('all') && !canView('employees')) { showToast('غير مصرح بعرض الموظفين', true); return; }
     if (tab === 'salaries' && !canAdmin) { showToast('غير مصرح بعرض الرواتب', true); return; }
     employeesActiveSubTab = tab;
-    ['employees', 'attendance', 'salaries', 'drivers'].forEach(function(t) {
+    ['employees', 'attendance', 'salaries', 'drivers', 'contractor', 'site'].forEach(function(t) {
         var p = document.getElementById('emp-panel-' + t);
         if (p) p.style.display = t === tab ? 'block' : 'none';
     });
     document.querySelectorAll('.emp-subtab-btn').forEach(function(b) {
         b.classList.toggle('active', b.dataset.subtab === tab);
     });
+    var isCt = tab === 'contractor', isSite = tab === 'site';
+    var stb = document.getElementById('employees-subtabs'); if (stb) stb.style.display = (isCt || isSite) ? 'none' : 'flex';
+    var tch = document.getElementById('hr-type-chips'); if (tch) tch.style.display = (tab === 'employees' || tab === 'attendance' || tab === 'salaries') ? 'flex' : 'none';
+    document.querySelectorAll('.hr-sec-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.sec === (isCt ? 'contractor' : (isSite ? 'site' : 'company'))); });
     if (tab !== 'employees') { empSelMode = false; empSel = {}; }
     if (tab !== 'attendance') empMarkDate = '';   // كروت الموظفين بتسجّل على النهارده دايمًا
     document.getElementById('header-title').innerHTML = '👥 ' + RL('Human Resources', 'الموارد البشرية');
@@ -22790,10 +23020,12 @@ function updateEmployeesFab() {
     var fabButton = document.getElementById('fab-btn');
     if (!fabButton) return;
     if (employeesActiveSubTab === 'attendance' || employeesActiveSubTab === 'salaries') { fabButton.style.display = 'none'; fabButton.onclick = null; return; }
-    var section = employeesActiveSubTab === 'drivers' ? 'drivers' : 'employees';
+    var isDrv = employeesActiveSubTab === 'drivers' || employeesActiveSubTab === 'contractor', isSite = employeesActiveSubTab === 'site';
+    if (isSite) { var okS = siteCanEdit(); fabButton.style.display = okS ? 'flex' : 'none'; fabButton.onclick = okS ? function() { openSiteEmployeeModal(''); } : null; return; }
+    var section = isDrv ? 'drivers' : 'employees';
     if (hasPermission('all') || canAdd(section)) {
         fabButton.style.display = 'flex';
-        fabButton.onclick = employeesActiveSubTab === 'drivers'
+        fabButton.onclick = isDrv
             ? function() { openAddDriverModal(); }
             : function() { openAddEmployeeModal(); };
     } else {
@@ -25702,6 +25934,385 @@ function generateIssueVoucherReport() {
 var ivoImportHeaderRow = [];
 var ivoImportDataRows = [];
 var ivoImportPendingRecords = [];
+
+var SITE_WAGES_TEMPLATE_B64 = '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';   // قالب ملف الأجور (C-S Lake N Extension - Daily wages)
+// ===== موظفو الموقع (عمالة الموقع) — كل شهر مستقل بموظفيه، بنفس فورمة ملف الأجور =====
+// بيتخزنوا في مجموعة employees بعلامة employeeScope='site' عشان موظفي الورشة المحفوظين يفضلوا زي ما هم.
+// بيانات كل شهر في sitePeriods[YYYY-MM] (لقطة كاملة: هوية الموظف + الأيام + الأجر + الخصومات)، والشهر = موظفينه بس.
+var siteState = { month: '' };
+function hrSplitEmployees(arr) {
+    arr = arr || [];
+    employeesData = arr.filter(function(e) { return e.employeeScope !== 'site'; });
+    siteEmployeesData = arr.filter(function(e) { return e.employeeScope === 'site'; });
+}
+function siteCanEdit() { return hasPermission('all') || canEdit('employees'); }
+function siteMonthKeys() { var m = {}; (siteEmployeesData || []).forEach(function(e) { Object.keys(e.sitePeriods || {}).forEach(function(k) { m[k] = (m[k] || 0) + 1; }); }); return m; }
+function siteLatestMonth() { var ks = Object.keys(siteMonthKeys()).sort(); return ks[ks.length - 1] || ''; }
+function siteMonth() {
+    var m = document.getElementById('site-month');
+    if (m && !m.value) m.value = siteState.month || siteLatestMonth() || getCurrentCycleMonthStr();
+    return (m && m.value) || siteState.month || getCurrentCycleMonthStr();
+}
+function siteRow(e, key) {
+    var p = (e.sitePeriods || {})[key] || {};
+    var pick = function(k) { return (p[k] != null && p[k] !== '') ? p[k] : (e[k] != null ? e[k] : ''); };
+    return { e: e, p: p, id: e.id, name: pick('name'), code: pick('code'), nationalId: pick('nationalId'), jobCode: pick('jobCode'), profession: pick('profession'), department: pick('department'),
+        foreman: pick('foreman'), productivity: pick('productivity'), workStatus: pick('workStatus'), lastWorkDay: pick('lastWorkDay'), seq: p.seq || 0 };
+}
+function siteMonthRows(key) {
+    return (siteEmployeesData || []).filter(function(e) { return e.sitePeriods && e.sitePeriods[key]; }).map(function(e) { return siteRow(e, key); })
+        .sort(function(a, b) { return (a.seq && b.seq) ? a.seq - b.seq : String(a.name).localeCompare(String(b.name), 'ar'); });
+}
+// نفس معادلات ملف الأجور: ج = أيام العمل، ك = إنتاج % (Direct فقط)، م = إضافي % (Indirect فقط)، ن = م + سهر، س = بدل منطقة %، الإجمالي = (س + ن + ك + ج) × اليومية
+function siteCalc(p, cat) {
+    var n = function(v) { return parseFloat(v) || 0; }, R = function(v) { return Math.round(v * 100) / 100; };
+    var J = n(p.present), I = n(p.wage), L = n(p.night), direct = /^direct$/i.test(String(cat || p.productivity || '').trim());
+    // الحساب بدون تقريب زي الإكسل، والتقريب للعرض بس
+    var K = direct ? empPct('prodPct') / 100 * J : 0, M = direct ? 0 : empPct('otPct') / 100 * J, N = M + L, O = empPct('areaPct') / 100 * J;
+    var gross = R((O + N + K + J) * I), ded = n(p.safety) + n(p.other);
+    return { present: J, absent: n(p.absent), night: L, wage: I, prod: R(K), ot: R(M), nightTotal: R(N), area: R(O), gross: gross, ded: ded, net: R(gross - ded), direct: direct };
+}
+function siteLine(c) {
+    return 'غياب ' + c.absent + ' • ' + (c.direct ? 'إنتاج ' + c.prod : 'إضافي ' + c.ot) + (c.night ? ' • سهر ' + c.night : '') + ' • بدل منطقة ' + c.area + ' • إجمالي ' + empMoney(c.gross) + (c.ded ? ' • خصومات −' + empMoney(c.ded) : '');
+}
+function siteGoMonth(k) { var m = document.getElementById('site-month'); if (m) m.value = k; siteState.month = k; siteRender(); }
+function siteRender() {
+    var box = document.getElementById('site-list'); if (!box) return;
+    var key = siteMonth(), rg = getPeriodRange(key); siteState.month = key;
+    var q = (document.getElementById('site-search').value || '').trim(), fSel = document.getElementById('site-foreman'), pSel = document.getElementById('site-prof'), sSel = document.getElementById('site-status');
+    var fv = fSel.value, pv = pSel.value, sv = sSel.value, all = siteMonthRows(key);
+    var uniq = function(k) { var o = {}; all.forEach(function(r) { if (r[k]) o[r[k]] = 1; }); return Object.keys(o).sort(function(a, b) { return a.localeCompare(b, 'ar'); }); };
+    var fill = function(sel, first, list, cur) { sel.innerHTML = '<option value="">' + first + '</option>' + list.map(function(x) { return '<option value="' + escapeHtml(x) + '"' + (x === cur ? ' selected' : '') + '>' + escapeHtml(x) + '</option>'; }).join(''); };
+    fill(fSel, '👷 كل الريسية', uniq('foreman'), fv); fill(pSel, '🛠️ كل المهن', uniq('profession'), pv);
+    // الأشهر المحفوظة (كل شهر مستقل بعدد موظفيه)
+    var mk = siteMonthKeys(), mbox = document.getElementById('site-months');
+    if (mbox) mbox.innerHTML = Object.keys(mk).sort().reverse().map(function(k) {
+        var on = k === key;
+        return '<span style="display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:4px 4px 4px 10px;margin:0 0 5px 5px;font-size:12px;font-weight:800;background:' + (on ? '#0d1b2a' : '#fff') + ';color:' + (on ? '#fff' : '#334155') + ';box-shadow:0 1px 3px rgba(0,0,0,.08)">' +
+            '<span onclick="siteGoMonth(\'' + k + '\')" style="cursor:pointer">📅 ' + k + ' <span style="opacity:.75">(' + mk[k] + ')</span></span>' +
+            (siteCanEdit() ? '<span onclick="siteDeleteMonth(\'' + k + '\')" title="حذف بيانات الشهر" style="cursor:pointer;background:rgba(220,38,38,.15);color:#dc2626;border-radius:50%;width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;font-size:11px">✕</span>' : '') + '</span>';
+    }).join('');
+    var rows = all.filter(function(r) {
+        if (fv && r.foreman !== fv) return false; if (pv && r.profession !== pv) return false;
+        if (sv && (r.workStatus || '') !== sv) return false;
+        return !q || [r.name, r.code, r.nationalId, r.profession, r.department, r.foreman].join(' ').indexOf(q) !== -1;
+    });
+    var proj = (siteEmployeesData || []).map(function(e) { return e.siteProject; }).filter(Boolean)[0] || '';
+    document.getElementById('site-range').textContent = '🗓️ دورة من ' + rg.from + ' إلى ' + rg.to + (proj ? ' — ' + proj : '');
+    var tp = 0, ta = 0, tn = 0;
+    rows.forEach(function(r) { var c = siteCalc(r.p, r.productivity); tp += c.present; ta += c.absent; tn += c.net; });
+    var card = function(bg, v, l) { return '<div style="flex:1;background:' + bg + ';color:#fff;border-radius:14px;padding:9px 4px;text-align:center"><div style="font-size:17px;font-weight:800">' + v + '</div><div style="font-size:10px;opacity:.92">' + l + '</div></div>'; };
+    document.getElementById('site-stats').innerHTML = card('linear-gradient(135deg,#0284c7,#075985)', rows.length, 'موظف') + card('linear-gradient(135deg,#059669,#047857)', Math.round(tp * 100) / 100, 'يوم حضور') + card('linear-gradient(135deg,#dc2626,#b91c1c)', ta, 'يوم غياب') + card('linear-gradient(135deg,#7c3aed,#5b21b6)', empMoney(tn), 'صافي المرتبات');
+    var edit = siteCanEdit();
+    if (!rows.length) { box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:30px 10px;font-size:13px">' + (all.length ? 'لا توجد نتائج مطابقة' : 'لا توجد بيانات لشهر ' + key + ' — اضغط «📥 استيراد من ملف» أو ➕ لإضافة موظف') + '</div>'; return; }
+    var inp = function(r, f, v, ph) { return '<input type="number" inputmode="decimal" min="0" step="any" ' + (edit ? '' : 'readonly ') + 'data-sid="' + r.id + '" data-f="' + f + '" value="' + (v ? v : '') + '" placeholder="' + ph + '" onchange="siteInline(this)" style="width:100%;box-sizing:border-box;padding:8px 3px;border:1px solid #cbd5e1;border-radius:9px;font-family:inherit;font-size:14px;font-weight:800;text-align:center">'; };
+    box.innerHTML = rows.map(function(r) {
+        var c = siteCalc(r.p, r.productivity), stop = r.workStatus && r.workStatus !== 'مستمر';
+        return '<div style="background:#fff;border-radius:13px;padding:10px 12px;margin-bottom:7px;box-shadow:0 1px 4px rgba(13,27,42,.08)">' +
+            '<div style="display:flex;justify-content:space-between;gap:8px"><div style="min-width:0"><div style="font-weight:800;font-size:13.5px;color:#0d1b2a">' + escapeHtml(r.name || '') +
+            (r.workStatus ? ' <span style="font-size:10px;font-weight:800;border-radius:20px;padding:2px 8px;background:' + (stop ? '#fee2e2;color:#991b1b' : '#dcfce7;color:#166534') + '">' + escapeHtml(r.workStatus) + '</span>' : '') +
+            (r.productivity ? ' <span style="font-size:10px;font-weight:800;border-radius:20px;padding:2px 8px;background:#e0e7ff;color:#3730a3">' + escapeHtml(r.productivity) + '</span>' : '') + '</div>' +
+            '<div style="font-size:11px;color:#64748b;margin-top:1px">🆔 ' + escapeHtml(r.code || '—') + ' • ' + escapeHtml([r.profession, r.department].filter(Boolean).join(' • ') || '—') + '</div>' +
+            (r.foreman ? '<div style="font-size:11px;color:#64748b">👷 الريس: ' + escapeHtml(r.foreman) + '</div>' : '') + '</div>' +
+            '<div style="text-align:left;flex-shrink:0"><div style="font-size:10px;color:#64748b">صافي المرتب</div><div id="site-net-' + r.id + '" style="font-weight:800;font-size:15px;color:#047857">' + empMoney(c.net) + '</div></div></div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:7px;margin-top:8px;align-items:end">' +
+            '<div><div style="font-size:10px;color:#64748b;font-weight:700">أيام العمل</div>' + inp(r, 'present', r.p.present, '0') + '</div>' +
+            '<div><div style="font-size:10px;color:#64748b;font-weight:700">أيام السهر</div>' + inp(r, 'night', r.p.night, '0') + '</div>' +
+            '<div><div style="font-size:10px;color:#64748b;font-weight:700">اليومية</div>' + inp(r, 'wage', r.p.wage, '0') + '</div>' +
+            '<button onclick="openSiteEmployeeModal(\'' + r.id + '\')" style="border:none;background:#f1f5f9;color:#334155;border-radius:9px;padding:9px 11px;font-size:14px;cursor:pointer">✏️</button></div>' +
+            '<div id="site-line-' + r.id + '" style="font-size:11px;color:#475569;margin-top:6px">' + siteLine(c) + '</div></div>';
+    }).join('');
+}
+function siteInline(el) {
+    if (!siteCanEdit()) return;
+    var e = siteEmployeesData.find(function(x) { return x.id === el.getAttribute('data-sid'); }); if (!e) return;
+    var key = siteMonth(), f = el.getAttribute('data-f'), v = parseFloat(el.value); if (isNaN(v) || v < 0) v = 0;
+    var periods = Object.assign({}, e.sitePeriods || {}), p = Object.assign({}, periods[key] || {});
+    p[f] = v; if (f === 'present') p.marks = null;   // تعديل يدوي بيلغي علامات الأيام القديمة
+    periods[key] = p; e.sitePeriods = periods;
+    saveToFirebase('employees', { id: e.id, sitePeriods: periods });
+    var row = siteRow(e, key), c = siteCalc(p, row.productivity), n = document.getElementById('site-net-' + e.id), l = document.getElementById('site-line-' + e.id);
+    if (n) n.textContent = empMoney(c.net); if (l) l.textContent = siteLine(c);
+}
+function openSiteEmployeeModal(id) {
+    if (!siteCanEdit()) { showToast('⛔ غير مصرح', true); return; }
+    var key = siteMonth(), e = id ? siteEmployeesData.find(function(x) { return x.id === id; }) : null, r = e ? siteRow(e, key) : { p: {} }, p = r.p;
+    var old = document.getElementById('site-modal'); if (old) old.remove();
+    var f = function(lbl, idn, val, type, extra) { return '<div><div style="font-size:11px;font-weight:700;color:#475569;margin:8px 0 3px">' + lbl + '</div><input id="sm-' + idn + '" type="' + (type || 'text') + '" ' + (extra || '') + ' value="' + escapeHtml(val == null ? '' : val) + '" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:13.5px"></div>'; };
+    var ov = document.createElement('div'); ov.id = 'site-modal';
+    ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:12px';
+    ov.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:480px;direction:rtl;font-family:inherit;max-height:94vh;overflow:auto">' +
+        '<div style="font-size:16px;font-weight:800;color:#0d1b2a">' + (e ? '✏️ تعديل موظف موقع' : '➕ إضافة موظف موقع') + ' — ' + key + '</div>' +
+        f('الاسم *', 'name', r.name) + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + f('الكود', 'code', r.code) + f('الرقم القومي', 'nid', r.nationalId) + f('كود المهنة', 'job', r.jobCode) + f('المهنة', 'prof', r.profession) + f('القسم', 'dept', r.department) + f('الريس', 'fore', r.foreman) + '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><div style="font-size:11px;font-weight:700;color:#475569;margin:8px 0 3px">Category (Direct / Indirect)</div><select id="sm-prod" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit"><option value="Indirect"' + (!/^direct$/i.test(r.productivity || '') ? ' selected' : '') + '>Indirect</option><option value="Direct"' + (/^direct$/i.test(r.productivity || '') ? ' selected' : '') + '>Direct</option></select></div>' +
+        '<div><div style="font-size:11px;font-weight:700;color:#475569;margin:8px 0 3px">الحالة</div><select id="sm-status" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit"><option' + (!r.workStatus || r.workStatus === 'مستمر' ? ' selected' : '') + '>مستمر</option><option' + (r.workStatus === 'تصفية' ? ' selected' : '') + '>تصفية</option><option' + (r.workStatus === 'غير مستمر' ? ' selected' : '') + '>غير مستمر</option></select></div></div>' +
+        '<div style="margin-top:12px;padding:10px;background:#f8fafc;border-radius:12px"><div style="font-size:12.5px;font-weight:800;color:#0d1b2a">📅 بيانات الشهر</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        f('أيام العمل', 'present', p.present, 'number', 'step="any" min="0"') + f('أيام الغياب', 'absent', p.absent, 'number', 'step="any" min="0"') + f('أيام السهر', 'night', p.night, 'number', 'step="any" min="0"') + f('اليومية (الفئة الجديدة)', 'wage', p.wage, 'number', 'step="any" min="0"') + f('خصم سيفتي', 'safety', p.safety, 'number', 'step="any" min="0"') + f('خصومات أخرى', 'other', p.other, 'number', 'step="any" min="0"') + '</div>' + f('سبب الخصومات', 'reason', p.reason) + '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:14px"><button onclick="saveSiteEmployee(\'' + (id || '') + '\')" style="flex:2;padding:12px;background:#059669;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">💾 حفظ</button>' +
+        (e ? '<button onclick="deleteSiteEmployee(\'' + id + '\')" style="flex:1;padding:12px;background:#fee2e2;color:#b91c1c;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">🗑️ حذف</button>' : '') +
+        '<button onclick="document.getElementById(\'site-modal\').remove()" style="flex:1;padding:12px;background:#f1f5f9;color:#475569;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">إغلاق</button></div></div>';
+    document.body.appendChild(ov);
+}
+function saveSiteEmployee(id) {
+    var v = function(k) { var el = document.getElementById('sm-' + k); return el ? el.value.trim() : ''; }, nv = function(k) { return parseFloat(v(k)) || 0; };
+    if (!v('name')) { showToast('اكتب اسم الموظف', true); return; }
+    var e = id ? siteEmployeesData.find(function(x) { return x.id === id; }) : null, key = siteMonth();
+    var idn = { name: v('name'), code: v('code'), nationalId: v('nid'), jobCode: v('job'), profession: v('prof'), department: v('dept'), foreman: v('fore'), productivity: v('prod'), workStatus: v('status') };
+    var rec = Object.assign({ employeeScope: 'site' }, idn);
+    var periods = Object.assign({}, (e && e.sitePeriods) || {}), p = Object.assign({}, periods[key] || {}, idn);
+    if (nv('present') !== (parseFloat(p.present) || 0)) p.marks = null;
+    p.present = nv('present'); p.absent = nv('absent'); p.night = nv('night'); p.wage = nv('wage'); p.safety = nv('safety'); p.other = nv('other'); p.reason = v('reason');
+    if (!p.seq) p.seq = (siteMonthRows(key).reduce(function(m, r) { return Math.max(m, r.seq || 0); }, 0)) + 1;
+    periods[key] = p; rec.sitePeriods = periods;
+    Object.keys(rec).forEach(function(k) { if (rec[k] === '' || rec[k] == null) delete rec[k]; });
+    if (id) rec.id = id;
+    if (!saveToFirebase('employees', rec)) return;
+    if (e) Object.assign(e, rec);
+    showToast('✅ اتحفظ'); document.getElementById('site-modal').remove(); siteRender();
+}
+function deleteSiteEmployee(id) {
+    var e = siteEmployeesData.find(function(x) { return x.id === id; }); if (!e) return;
+    if (!siteCanEdit()) { showToast('⛔ غير مصرح', true); return; }
+    var key = siteMonth(), periods = Object.assign({}, e.sitePeriods || {});
+    if (!confirm('حذف الموظف «' + (e.name || '') + '» من شهر ' + key + '؟')) return;
+    delete periods[key];
+    if (Object.keys(periods).length) { e.sitePeriods = periods; saveToFirebase('employees', { id: id, sitePeriods: periods }); } else deleteFromFirebase('employees', id);
+    var m = document.getElementById('site-modal'); if (m) m.remove();
+    siteRender();
+}
+function siteDeleteMonth(key) {
+    if (!siteCanEdit()) { showToast('⛔ غير مصرح', true); return; }
+    var rows = siteMonthRows(key);
+    if (!confirm('حذف بيانات شهر ' + key + ' بالكامل (' + rows.length + ' موظف)؟ الأشهر الأخرى مش هتتأثر.')) return;
+    (siteEmployeesData || []).slice().forEach(function(e) {
+        if (!(e.sitePeriods && e.sitePeriods[key])) return;
+        var np = Object.assign({}, e.sitePeriods); delete np[key];
+        if (Object.keys(np).length) { e.sitePeriods = np; saveToFirebase('employees', { id: e.id, sitePeriods: np }); } else deleteFromFirebase('employees', e.id);
+    });
+    showToast('🗑️ اتحذفت بيانات ' + key);
+    var m = document.getElementById('site-month'); if (m && m.value === key) m.value = '';
+    siteRender();
+}
+
+// ===== استيراد موظفي الموقع (تحديث دوري: بيانات الشهر بتتبدّل بالكامل) =====
+var ATT_IMP = null;
+function attImpNorm(s) { return String(s == null ? '' : s).replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); }
+function attImpYmd(v) {
+    if (v == null || v === '') return null;
+    var d;
+    if (v instanceof Date) { if (isNaN(v)) return null; d = new Date(v.getTime() + 12 * 3600000); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    if (typeof v === 'number') { if (v < 40000 || v > 60000) return null; return new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10); }
+    var m = String(v).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? m[1] + '-' + m[2] + '-' + m[3] : null;
+}
+// يقرأ صيغتين: (1) كشف الحضور اليومي 1/0  (2) ملف الأجور (أيام العمل + أيام السهر + الفئة الجديدة)
+function attImpParse(rows) {
+    var hi = -1;
+    for (var r = 0; r < Math.min(rows.length, 25); r++) { if ((rows[r] || []).some(function(c) { return attImpNorm(c) === 'الاسم'; })) { hi = r; break; } }
+    if (hi < 0) return { error: 'مش لاقي صف العناوين (عمود «الاسم») في الملف' };
+    var col = function(pred) { for (var rr = hi; rr >= 0; rr--) { var rw = rows[rr] || []; for (var c = 0; c < rw.length; c++) if (pred(attImpNorm(rw[c]))) return c; } return -1; };
+    var C = {
+        name: col(function(h) { return h === 'الاسم'; }), code: col(function(h) { return h === 'الكود' || h === 'كود الموظف'; }), nid: col(function(h) { return h.indexOf('رقم البطاق') === 0 || h.indexOf('الرقم القومي') === 0; }),
+        job: col(function(h) { return h === 'كود المهنه'; }), prod: col(function(h) { return h.indexOf('منتج') === 0 || h.toLowerCase().indexOf('category') === 0; }), prof: col(function(h) { return h === 'المهنه'; }),
+        dept: col(function(h) { return h === 'القسم'; }), fore: col(function(h) { return h === 'الريس'; }), stat: col(function(h) { return h.indexOf('مستمر') === 0; }),
+        last: col(function(h) { return h === 'اخر يوم عمل'; }), safety: col(function(h) { return h === 'خصم سيفتي'; }), other: col(function(h) { return h === 'خصومات اخري' || h === 'خصومات اخرى'; }),
+        reason: col(function(h) { return h === 'سبب الخصومات'; }), wage: col(function(h) { return h.indexOf('الاجر اليومي') === 0 || h.indexOf('الفيه الجديده') === 0 || h.indexOf('الفئه الجديده') === 0; }),
+        days: col(function(h) { return h === 'ايام العمل'; }), night: col(function(h) { return h.indexOf('ايام السهر') === 0; })
+    };
+    var dateCols = [];
+    for (var c = 0; c < (rows[hi] || []).length; c++) {
+        var ds = null;
+        for (var r2 = hi; r2 >= 0 && !ds; r2--) ds = attImpYmd((rows[r2] || [])[c]);
+        if (ds) dateCols.push({ c: c, date: ds });
+    }
+    var wagesMode = !dateCols.length;
+    if (wagesMode && C.days < 0) return { error: 'مش لاقي أعمدة الأيام (تواريخ الفترة) ولا عمود «ايام العمل» في الملف' };
+    var txt = function(row, c) { return (c >= 0 && row[c] != null) ? String(row[c]).trim() : ''; }, num = function(row, c) { var n = c >= 0 ? parseFloat(row[c]) : NaN; return (!isNaN(n) && n > 0) ? n : 0; };
+    var out = [], seq = 0;
+    for (var r3 = hi + 1; r3 < rows.length; r3++) {
+        var row = rows[r3] || [], name = txt(row, C.name);
+        if (!name) continue;
+        var pres = 0, abs = 0, marks = '';
+        if (wagesMode) pres = num(row, C.days);
+        else dateCols.forEach(function(dc) { var s = (row[dc.c] == null ? '' : String(row[dc.c])).trim(); if (s === '1') { pres++; marks += '1'; } else if (s === '0') { abs++; marks += '0'; } else marks += '-'; });
+        out.push({ row: r3 + 1, seq: ++seq, name: name, code: txt(row, C.code), nationalId: txt(row, C.nid), jobCode: txt(row, C.job), productivity: txt(row, C.prod), profession: txt(row, C.prof), department: txt(row, C.dept), foreman: txt(row, C.fore),
+            workStatus: txt(row, C.stat), lastWorkDay: attImpYmd(row[C.last]) || '', present: pres, absent: abs, night: num(row, C.night), marks: marks, wage: num(row, C.wage), safety: num(row, C.safety), other: num(row, C.other), reason: txt(row, C.reason) });
+    }
+    if (wagesMode) return { rows: out, mode: 'wages', key: '', first: '', last: '', project: '' };
+    var dates = dateCols.map(function(d) { return d.date; }), sorted = dates.slice().sort(), last = sorted[sorted.length - 1].split('-').map(Number);
+    var kd = last[2] <= 20 ? new Date(last[0], last[1] - 1, 1) : new Date(last[0], last[1], 1);   // الفترة بتقفل يوم 20
+    var proj = rows[2] && rows[2][0] ? String(rows[2][0]).trim() : '';
+    return { rows: out, mode: 'attendance', first: dates[0], last: sorted[sorted.length - 1], key: kd.getFullYear() + '-' + String(kd.getMonth() + 1).padStart(2, '0'), project: (proj && proj !== '#') ? proj : '' };
+}
+function attImpMatch(row) {
+    var all = siteEmployeesData || [], nn = function(s) { return String(s || '').trim(); };
+    return (row.nationalId && all.find(function(e) { return nn(e.nationalId) === row.nationalId; })) || (row.code && all.find(function(e) { return nn(e.code) === row.code; })) ||
+        all.find(function(e) { return attImpNorm(e.name) === attImpNorm(row.name); }) || null;
+}
+function openAttendanceDaysImportModal() {
+    if (!siteCanEdit()) { showToast('⛔ غير مصرح', true); return; }
+    var old = document.getElementById('adi-modal'); if (old) old.remove();
+    ATT_IMP = null;
+    var ov = document.createElement('div'); ov.id = 'adi-modal';
+    ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:12px';
+    ov.innerHTML = '<div style="background:white;border-radius:16px;padding:16px;width:100%;max-width:540px;direction:rtl;font-family:inherit;max-height:94vh;overflow:auto">' +
+        '<div style="font-size:16px;font-weight:800;color:#0d1b2a;margin-bottom:4px">🏗️ تحديث موظفي الموقع من ملف</div>' +
+        '<div style="font-size:11.5px;color:#64748b;line-height:1.7;margin-bottom:10px">ارفع كشف الحضور (1/0 لكل يوم) أو ملف الأجور (ايام العمل / ايام السهر / الفئة الجديدة). بيانات الشهر بتتبدّل بالكامل بالبيانات الجديدة — اللي مش موجود في الملف بيتشال من الشهر ده — والأشهر الأخرى مش بتتأثر. موظفو الورشة مش بيتغيّروا.</div>' +
+        '<input type="file" id="adi-file" accept=".xlsx,.xls" style="width:100%;margin-bottom:10px"><div id="adi-body"></div>' +
+        '<div style="display:flex;gap:8px;margin-top:12px"><button id="adi-go" onclick="attImpApply()" disabled style="flex:2;padding:12px;background:#059669;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;opacity:.5">✅ استيراد</button>' +
+        '<button onclick="document.getElementById(\'adi-modal\').remove()" style="flex:1;padding:12px;background:#f1f5f9;color:#475569;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer">إغلاق</button></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById('adi-file').onchange = function() { if (this.files && this.files[0]) attImpHandleFile(this.files[0]); };
+}
+function attImpMonthFromName(n) {
+    var m = String(n || '').match(/(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[-_ .]*(20\d\d)/i);
+    return m ? m[2] + '-' + String(['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'].indexOf(m[1].toUpperCase()) + 1).padStart(2, '0') : '';
+}
+function attImpHandleFile(file) {
+    var body = document.getElementById('adi-body');
+    body.innerHTML = '<div style="color:#64748b;font-size:13px">⏳ جاري قراءة الملف…</div>';
+    var rd = new FileReader();
+    rd.onload = function(ev) {
+        try {
+            var wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array', cellDates: true }), res = null, last = '';
+            for (var i = 0; i < wb.SheetNames.length && !res; i++) {
+                var p = attImpParse(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[i]], { header: 1, raw: true, defval: null }));
+                if (p.error) last = p.error; else if (p.rows.length) { res = p; res.sheet = wb.SheetNames[i]; }
+            }
+            if (!res) { body.innerHTML = '<div style="color:#dc2626;font-size:13px">❌ ' + escapeHtml(last || 'الملف مفيهوش بيانات موظفين') + '</div>'; return; }
+            if (!res.key) res.key = attImpMonthFromName(file.name) || getCurrentCycleMonthStr();
+            ATT_IMP = { res: res, key: res.key, useWage: true, file: file.name };
+            attImpRender();
+        } catch (e) { body.innerHTML = '<div style="color:#dc2626;font-size:13px">❌ تعذّرت قراءة الملف: ' + escapeHtml(e.message || '') + '</div>'; }
+    };
+    rd.readAsArrayBuffer(file);
+}
+function attImpRender() {
+    var body = document.getElementById('adi-body'), res = ATT_IMP.res, key = ATT_IMP.key, nNew = 0, nUpd = 0, keep = {};
+    var plan = res.rows.map(function(r) { var ex = attImpMatch(r); if (ex) { nUpd++; keep[ex.id] = 1; } else nNew++; return { r: r, ex: ex }; });
+    var stale = siteMonthRows(key).filter(function(x) { return !keep[x.id]; }).length, had = siteMonthRows(key).length;
+    var chip = function(n, l, c) { return '<div style="flex:1;background:' + c + ';color:#fff;border-radius:11px;padding:7px 4px;text-align:center"><div style="font-size:17px;font-weight:800">' + n + '</div><div style="font-size:10px;opacity:.92">' + l + '</div></div>'; };
+    var th = 'padding:6px 4px;font-size:11px;color:#64748b;text-align:center;border-bottom:1px solid #e2e8f0', td = 'padding:5px 4px;font-size:11.5px;text-align:center;border-bottom:1px solid #f1f5f9';
+    var trs = plan.slice(0, 300).map(function(x) { var r = x.r;
+        return '<tr><td style="' + td + ';text-align:right">' + escapeHtml(r.name) + '</td><td style="' + td + '">' + escapeHtml(r.code || '—') + '</td><td style="' + td + ';font-size:10.5px">' + escapeHtml(r.productivity || '—') + '</td><td style="' + td + '">' + (r.present || '—') + '</td><td style="' + td + '">' + (r.night || '—') + '</td><td style="' + td + '">' + (ATT_IMP.useWage && r.wage ? r.wage : '—') + '</td><td style="' + td + ';font-size:10.5px;color:' + (x.ex ? '#0369a1' : '#059669') + '">' + (x.ex ? 'تحديث' : 'جديد') + '</td></tr>'; }).join('');
+    body.innerHTML =
+        '<div style="font-size:12px;color:#334155;margin-bottom:8px">📄 ' + escapeHtml(ATT_IMP.file) + ' — شيت «' + escapeHtml(res.sheet) + '» — ' + (res.mode === 'wages' ? 'ملف أجور' : 'كشف حضور من ' + res.first + ' إلى ' + res.last) + (res.project ? ' — ' + escapeHtml(res.project) : '') + '</div>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span style="font-size:12.5px;font-weight:700">الشهر:</span><input type="month" value="' + key + '" onchange="ATT_IMP.key=this.value||ATT_IMP.key;attImpRender()" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-family:inherit;font-size:13px"></div>' +
+        '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:10px;cursor:pointer"><input type="checkbox" ' + (ATT_IMP.useWage ? 'checked' : '') + ' onchange="ATT_IMP.useWage=this.checked;attImpRender()"> استيراد الأجر اليومي والخصومات كمان (لو مكتوبة في الملف)</label>' +
+        '<div style="display:flex;gap:6px;margin-bottom:8px">' + chip(plan.length, 'موظف في الملف', '#7c3aed') + chip(nNew, 'جديد', '#059669') + chip(nUpd, 'موجود (تحديث)', '#0284c7') + chip(stale, 'هيتشال من الشهر', stale ? '#dc2626' : '#64748b') + '</div>' +
+        (had ? '<div style="font-size:11.5px;color:#92400e;background:#fffbeb;border-radius:10px;padding:7px 10px;margin-bottom:8px">⚠️ شهر ' + key + ' عليه ' + had + ' موظف محفوظ — هتتبدّل بياناته بالكامل ببيانات الملف.</div>' : '') +
+        '<div style="max-height:260px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse"><thead style="position:sticky;top:0;background:#f8fafc"><tr><th style="' + th + '">الاسم</th><th style="' + th + '">الكود</th><th style="' + th + '">الفئة</th><th style="' + th + '">أيام العمل</th><th style="' + th + '">سهر</th><th style="' + th + '">اليومية</th><th style="' + th + '"></th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
+        (plan.length > 300 ? '<div style="font-size:11px;color:#64748b;margin-top:4px">يظهر أول 300 صف فقط في المعاينة — الاستيراد بيشمل الكل (' + plan.length + ')</div>' : '');
+    var go = document.getElementById('adi-go'); go.disabled = !plan.length; go.style.opacity = plan.length ? '1' : '.5'; go.textContent = '✅ استيراد ' + plan.length + ' موظف لشهر ' + key;
+}
+function attImpApply() {
+    if (!ATT_IMP || !siteCanEdit()) return;
+    var res = ATT_IMP.res, key = ATT_IMP.key, nNew = 0, nUpd = 0, nGone = 0, keep = {}, before = (siteEmployeesData || []).slice();   // لقطة قبل الاستيراد (عشان الموظفين الجداد ما يتحسبوش «قدام»)
+    res.rows.forEach(function(r) {
+        var ex = attImpMatch(r);
+        var idn = { name: r.name, code: r.code, nationalId: r.nationalId, jobCode: r.jobCode, productivity: r.productivity, profession: r.profession, department: r.department, foreman: r.foreman, workStatus: r.workStatus, lastWorkDay: r.lastWorkDay };
+        Object.keys(idn).forEach(function(k) { if (idn[k] === '' || idn[k] == null) delete idn[k]; });
+        // لقطة الشهر كاملة من الملف (من غير ما نحتفظ بأي حاجة قديمة للشهر ده)
+        var snap = Object.assign({}, idn, { seq: r.seq, present: r.present, absent: r.absent, night: r.night });
+        if (r.marks) { snap.marks = r.marks; snap.start = res.first; }
+        if (ATT_IMP.useWage) { if (r.wage) snap.wage = r.wage; if (r.safety) snap.safety = r.safety; if (r.other) snap.other = r.other; if (r.reason) snap.reason = r.reason; }
+        var periods = Object.assign({}, (ex && ex.sitePeriods) || {}); periods[key] = snap;
+        var rec = Object.assign({ employeeScope: 'site', siteProject: res.project || undefined }, idn, { sitePeriods: periods });
+        if (!rec.siteProject) delete rec.siteProject;
+        if (ex) { rec.id = ex.id; keep[ex.id] = 1; nUpd++; } else nNew++;
+        saveToFirebase('employees', rec);
+    });
+    // موظفو الشهر القدام اللي مش في الملف الجديد بيتشالوا من الشهر ده (والأشهر التانية سليمة)
+    before.forEach(function(e) {
+        if (keep[e.id] || !(e.sitePeriods && e.sitePeriods[key])) return;
+        var np = Object.assign({}, e.sitePeriods); delete np[key]; nGone++;
+        if (Object.keys(np).length) saveToFirebase('employees', { id: e.id, sitePeriods: np }); else deleteFromFirebase('employees', e.id);
+    });
+    siteState.month = key; var mi = document.getElementById('site-month'); if (mi) mi.value = key;
+    showToast('✅ اتحدّث شهر ' + key + ': ' + (nNew + nUpd) + ' موظف (' + nNew + ' جديد، ' + nUpd + ' تحديث)' + (nGone ? ' — واتشال ' + nGone + ' مش موجودين في الملف' : ''));
+    var m = document.getElementById('adi-modal'); if (m) m.remove();
+    try { siteRender(); } catch (e) {}
+}
+
+// ===== تصدير ملف الأجور على قالب الملف الأصلي (نفس الصفوف والتنسيق والمعادلات) =====
+var _crcT = null;
+function crc32(u8) { if (!_crcT) { _crcT = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); _crcT[n] = c >>> 0; } } var crc = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) crc = _crcT[(crc ^ u8[i]) & 255] ^ (crc >>> 8); return (crc ^ 0xFFFFFFFF) >>> 0; }
+async function zipInflate(u8) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); }
+async function zipRead(u8) {
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), e = u8.length - 22;
+    while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('ملف القالب تالف');
+    var count = dv.getUint16(e + 10, true), off = dv.getUint32(e + 16, true), out = [], dec = new TextDecoder();
+    for (var i = 0; i < count; i++) {
+        var method = dv.getUint16(off + 10, true), csz = dv.getUint32(off + 20, true), nl = dv.getUint16(off + 28, true), xl = dv.getUint16(off + 30, true), cl = dv.getUint16(off + 32, true), lho = dv.getUint32(off + 42, true);
+        var name = dec.decode(u8.subarray(off + 46, off + 46 + nl)), lnl = dv.getUint16(lho + 26, true), lxl = dv.getUint16(lho + 28, true), ds = lho + 30 + lnl + lxl, raw = u8.subarray(ds, ds + csz);
+        out.push({ name: name, data: method === 0 ? raw.slice() : await zipInflate(raw) });
+        off += 46 + nl + xl + cl;
+    }
+    return out;
+}
+function zipWrite(files) {
+    var enc = new TextEncoder(), chunks = [], cd = [], off = 0;
+    files.forEach(function(f) {
+        var nm = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length, lh = new Uint8Array(30 + nm.length), v = new DataView(lh.buffer);
+        v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(12, 0x21, true); v.setUint32(14, crc, true); v.setUint32(18, sz, true); v.setUint32(22, sz, true); v.setUint16(26, nm.length, true); lh.set(nm, 30);
+        chunks.push(lh, f.data);
+        var ch = new Uint8Array(46 + nm.length), c = new DataView(ch.buffer);
+        c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true); ch.set(nm, 46);
+        cd.push(ch); off += lh.length + sz;
+    });
+    var cdSize = cd.reduce(function(s, x) { return s + x.length; }, 0), end = new Uint8Array(22), ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, cdSize, true); ev.setUint32(16, off, true);
+    return new Blob(chunks.concat(cd, [end]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+async function siteBuildWagesXlsx(rows) {
+    var bin = atob(SITE_WAGES_TEMPLATE_B64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    var files = await zipRead(u8), dec = new TextDecoder(), enc = new TextEncoder();
+    var get = function(n) { var f = files.find(function(x) { return x.name === n; }); return f ? dec.decode(f.data) : ''; };
+    var set = function(n, s) { var f = files.find(function(x) { return x.name === n; }); if (f) f.data = enc.encode(s); };
+    var sheet = get('xl/worksheets/sheet1.xml');
+    var r1 = sheet.match(/<row r="1"[\s\S]*?<\/row>/)[0], r2 = sheet.match(/<row r="2"[\s\S]*?<\/row>/)[0];
+    var prodP = empPct('prodPct'), otP = empPct('otPct'), arP = empPct('areaPct');
+    r1 = r1.replace(/(<c r="M1"[^>]*><v>)[^<]*(<\/v>)/, '$1' + (otP / 100) + '$2');
+    var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''); };
+    var txt = function(ref, s, v) { return '<c r="' + ref + '" s="' + s + '" t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>'; };
+    var num = function(ref, s, v) { return '<c r="' + ref + '" s="' + s + '"><v>' + v + '</v></c>'; };
+    var fml = function(ref, s, f, v) { return '<c r="' + ref + '" s="' + s + '"><f>' + f + '</f><v>' + v + '</v></c>'; };
+    var idCell = function(ref, v) { v = String(v == null ? '' : v).trim(); return /^\d{1,15}$/.test(v) ? num(ref, 4, v) : txt(ref, 4, v); };
+    var pc = function(x) { return String(x) + '%'; };
+    var body = rows.map(function(r, i) {
+        var R = i + 3, p = r.p, direct = /^direct$/i.test(String(r.productivity || '').trim());
+        var J = parseFloat(p.present) || 0, I = parseFloat(p.wage) || 0, L = parseFloat(p.night) || 0;
+        var K = direct ? prodP / 100 * J : 0, M = direct ? 0 : otP / 100 * J, N = M + L, O = arP / 100 * J, P = (O + N + K + J) * I;
+        return '<row r="' + R + '" spans="1:16" s="9" customFormat="1" ht="27.75" customHeight="1">' +
+            num('A' + R, 4, i + 1) + idCell('B' + R, r.nationalId) + idCell('C' + R, r.code) + txt('D' + R, 14, r.name) + txt('E' + R, 5, r.jobCode) + txt('F' + R, 6, r.profession) + txt('G' + R, 7, r.department) + txt('H' + R, 7, direct ? 'Direct' : 'Indirect') + num('I' + R, 13, I) +
+            num('J' + R, 8, J) + (direct ? fml('K' + R, 10, '(' + pc(prodP) + '*J' + R + ')', K) : num('K' + R, 10, 0)) + num('L' + R, 8, L) + (direct ? num('M' + R, 8, 0) : fml('M' + R, 8, '(' + pc(otP) + '*J' + R + ')', M)) +
+            fml('N' + R, 8, '(M' + R + '+L' + R + ')', N) + fml('O' + R, 8, '(' + pc(arP) + '*J' + R + ')', O) + fml('P' + R, 15, '(O' + R + '+N' + R + '+K' + R + '+J' + R + ')*I' + R, P) + '</row>';
+    }).join('');
+    var last = rows.length + 2;
+    sheet = sheet.replace(/<sheetData>[\s\S]*<\/sheetData>/, function() { return '<sheetData>' + r1 + r2 + body + '</sheetData>'; });
+    sheet = sheet.replace(/<dimension ref="[^"]*"\/>/, '<dimension ref="A1:P' + (last + 1) + '"/>').replace(/<autoFilter ref="[^"]*"/, '<autoFilter ref="A1:P' + (last + 1) + '"')
+        .replace(/A3:A15/g, 'A3:A' + last).replace(/B3:B15/g, 'B3:B' + last).replace(/C3:C15/g, 'C3:C' + last).replace(/B200:B1048576/g, 'B' + Math.max(200, last + 1) + ':B1048576');
+    set('xl/worksheets/sheet1.xml', sheet);
+    // مفيش اعتماد على ملف خارجي: الأيام جاية من البرنامج بدل VLOOKUP على بوابة خارجية
+    var wb = get('xl/workbook.xml').replace(/<externalReferences>[\s\S]*?<\/externalReferences>/, '').replace(/\$P\$16</, '$P$' + (last + 1) + '<').replace(/\$P\$15</, '$P$' + last + '<').replace(/<calcPr calcId="(\d+)"\/>/, '<calcPr calcId="$1" fullCalcOnLoad="1"/>');
+    set('xl/workbook.xml', wb);
+    set('xl/_rels/workbook.xml.rels', get('xl/_rels/workbook.xml.rels').replace(/<Relationship [^>]*Target="externalLinks\/externalLink1\.xml"[^>]*\/>/, '').replace(/<Relationship [^>]*Target="calcChain\.xml"[^>]*\/>/, ''));
+    set('[Content_Types].xml', get('[Content_Types].xml').replace(/<Override PartName="\/xl\/externalLinks\/externalLink1\.xml"[^>]*\/>/, '').replace(/<Override PartName="\/xl\/calcChain\.xml"[^>]*\/>/, ''));
+    files = files.filter(function(f) { return f.name.indexOf('xl/externalLinks/') !== 0 && f.name !== 'xl/calcChain.xml'; });
+    return zipWrite(files);
+}
+async function siteExportWages() {
+    var key = siteMonth(), rows = siteMonthRows(key);
+    if (!rows.length) { showToast('مفيش موظفين في شهر ' + key + ' للتصدير', true); return; }
+    try {
+        var blob = await siteBuildWagesXlsx(rows), mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][parseInt(key.slice(5, 7), 10) - 1] + '-' + key.slice(0, 4);
+        var proj = ((siteEmployeesData || []).map(function(e) { return e.siteProject; }).filter(Boolean)[0] || 'C-S Lake N Extension').replace(/[\\\/:*?"<>|]/g, ' ');
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = proj + ' - Daily wages - ' + mon + '.xlsx';
+        document.body.appendChild(a); a.click(); setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        showToast('📤 اتصدّر ملف الأجور (' + rows.length + ' موظف)');
+    } catch (e) { showToast('❌ تعذّر إنشاء الملف: ' + (e.message || e), true); }
+}
 
 function openIssueVoucherImportModal() {
     document.getElementById('ivo-import-filename').style.display = 'none';
