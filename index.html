@@ -6331,7 +6331,8 @@ function attachFirebaseListeners() {
         try { renderFuelNoticesBanner(); } catch (e) {}
         try { notifyNewMeterRequests(); } catch (e) {}
         try { notifyNewFuelNotices(); } catch (e) {}
-        if (currentUser && currentUser.role === 'admin') runSmartAlertsRefresh();
+        try { notifyNewQrScans(); } catch (e) {}
+        if (isManagerAccount()) runSmartAlertsRefresh();
     });
 
     listen('maintenanceReports', function(snapshot) {
@@ -8579,6 +8580,8 @@ function openEquipmentDetail(id) {
         ((hasPermission('all') || canAdd('equipmentChecks')) ? '<button class="save-btn" style="margin:0;background:linear-gradient(135deg,#0284c7,#075985)" onclick="openQuickCheckModal(\'' + equipment.id + '\')">🔍 ' + RL('Quick Check', 'مراجعة سريعة') + '</button>' : '') +
         ((hasPermission('all') || canView('equipmentChecks')) ? '<button class="save-btn" style="margin:0;background:linear-gradient(135deg,#0284c7,#075985)" onclick="showEquipmentCheckHistory(\'' + equipment.id + '\')">📋 ' + RL('Checks Log', 'سجل المراجعات') + '</button>' : '') +
         '<button class="save-btn" style="margin:0;background:linear-gradient(135deg,#0284c7,#075985)" onclick="printSingleQRLabel(\'' + equipment.id + '\')">🏷️ ' + RL('Print QR Label', 'طباعة ملصق QR') + '</button>' +
+        (hasPermission('all') ? ('<button class="save-btn" style="margin:0;background:' + (equipment.qrLocked ? 'linear-gradient(135deg,#059669,#047857)' : 'linear-gradient(135deg,#b45309,#78350f)') + '" onclick="toggleEquipmentQrLock(\'' + equipment.id + '\')">' + (equipment.qrLocked ? '🔓 ' + RL('Unlock QR', 'فتح الـQR') : '🔒 ' + RL('Lock QR', 'قفل الـQR')) + '</button>') : '') +
+        (equipment.qrLocked ? '<div style="grid-column:1/-1;background:#fef3c7;color:#92400e;border-radius:10px;padding:8px 10px;font-size:11.5px;font-weight:700;text-align:center">🔒 ' + RL('QR is locked — scanning it shows a "locked" page only', 'الـQR مقفول — من يمسحه تظهر له صفحة "مقفول" فقط') + (equipment.qrLockedBy ? ' · ' + escapeHtml(equipment.qrLockedBy) : '') + '</div>' : '') +
         '</div>';
     
     document.getElementById('detail-title').innerHTML = '🏗️ ' + escapeHtml(equipment.name);
@@ -9197,6 +9200,11 @@ function initEquipmentPublicViewPage(eqId) {
             return;
         }
         eq.id = eqId;
+        eqpvNotifyManagerOfScan(eq);
+
+        // الـQR مقفول من المدير: صفحة "مقفول" فقط — لا بيانات ولا أزرار (ملفات/بلاغ عطل/عداد/حضور)
+        if (eq.qrLocked === true) { eqpvRenderLockedPage(eq); eqpvWatchQrLock(eqId, true); return; }
+        eqpvWatchQrLock(eqId, false);
 
         var driversVal = results[2].value || {};
         var driverName = '';
@@ -9290,6 +9298,68 @@ function initEquipmentPublicViewPage(eqId) {
     }).catch(function(err) {
         document.getElementById('eqpv-content').innerHTML = eqpvErrorCard('❌ تعذّر تحميل البيانات — تأكد من اتصال الإنترنت');
     });
+}
+
+// إشعار المدير بفتح QR معدة إيجار (من غير تسجيل دخول) — بنستخدم نفس مسار approvalRequests اللي صفحة الـQR بتبعت عليه طلبات العداد/السولار
+// بنمنع التكرار: مرة واحدة كل 30 دقيقة لنفس الجهاز ونفس المعدة
+// للتشخيص: افتح رابط الـQR وأضف في آخره &dbg=1 — بتظهر شريط في آخر الصفحة بنتيجة الإرسال (ويتجاوز منع التكرار)
+function eqpvScanDbg(msg, ok) {
+    try {
+        var d = document.createElement('div');
+        d.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:99999;padding:10px 12px;font-size:12px;font-weight:700;text-align:center;direction:rtl;color:white;background:' + (ok ? '#059669' : '#dc2626');
+        d.textContent = msg;
+        document.body.appendChild(d);
+    } catch (e) {}
+}
+function eqpvNotifyManagerOfScan(eq) {
+    var dbg = /[?&]dbg=1(&|$)/.test(location.search);
+    try {
+        if (!eq) return;
+        if (eq.ownership !== 'إيجار') { if (dbg) eqpvScanDbg('ℹ️ المعدة مش إيجار (الملكية: ' + (eq.ownership || 'فارغة') + ') — مفيش إشعار', false); return; }
+        if (typeof fbDb === 'undefined' || !fbDb) { if (dbg) eqpvScanDbg('❌ مفيش اتصال بقاعدة البيانات', false); return; }
+        var key = 'qrScanSent_' + eq.id, last = 0;
+        try { last = parseInt(localStorage.getItem(key) || '0', 10) || 0; } catch (e) {}
+        if (!dbg && Date.now() - last < 30 * 60 * 1000) return;
+        fbDb.ref('approvalRequests').push({
+            type: 'qrScan',
+            data: { equipmentId: eq.id, equipmentCode: eq.code || '', equipmentName: eq.name || '', ownership: eq.ownership || '', locked: eq.qrLocked === true, source: 'QR' },
+            description: 'تم فتح QR معدة إيجار ' + (eq.name || '') + (eq.code ? ' (' + eq.code + ')' : ''),
+            requestedBy: 'مسح QR',
+            requestedAt: new Date().toISOString(),
+            status: 'pending'
+        }).then(function() {
+            try { localStorage.setItem(key, String(Date.now())); } catch (e) {}
+            if (dbg) eqpvScanDbg('✅ تم تسجيل فتح الـQR في Firebase — المفروض يظهر للمدير', true);
+        }).catch(function(e) {
+            console.error('qr scan notify error:', e);
+            if (dbg) eqpvScanDbg('❌ Firebase رفض الكتابة: ' + ((e && (e.code || e.message)) || 'unknown'), false);
+        });
+    } catch (e) {
+        console.error('qr scan notify error:', e);
+        if (dbg) eqpvScanDbg('❌ خطأ: ' + ((e && e.message) || e), false);
+    }
+}
+
+// صفحة "الـQR مقفول" — بتستبدل الصفحة كلها (بما فيها أزرار الملفات وبلاغ العطل اللي بتتعرض أثناء التحميل)
+function eqpvRenderLockedPage(eq) {
+    document.title = 'مقفول';
+    document.body.innerHTML =
+        '<div style="min-height:100vh;background:#f1f5f9;padding:12px;font-family:Cairo,Tahoma,sans-serif;direction:rtl;display:flex;align-items:center;justify-content:center">' +
+        '<div style="max-width:420px;width:100%;background:white;border-radius:18px;padding:36px 22px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06)">' +
+        '<div style="font-size:54px;margin-bottom:10px">🔒</div>' +
+        '<div style="font-size:18px;font-weight:800;color:#0f172a;margin-bottom:8px">هذا الـQR مقفول</div>' +
+        '<div style="font-size:13px;color:#64748b;line-height:1.7">تم إيقاف الوصول لبيانات هذه المعدة من إدارة المعدات.<br>📞 برجاء التواصل مع إدارة المعدات.</div>' +
+        ((eq && eq.code) ? '<div style="margin-top:14px;font-size:11.5px;color:#94a3b8;direction:ltr">' + escapeHtml(String(eq.code)) + '</div>' : '') +
+        '</div></div>';
+}
+
+// لو المدير قفل/فتح الـQR والصفحة مفتوحة عند حد — نعيد تحميلها فورًا عشان تتغير الحالة
+function eqpvWatchQrLock(eqId, initialLocked) {
+    try {
+        fbDb.ref('equipment/' + eqId + '/qrLocked').on('value', function(s) {
+            if ((s.val() === true) !== initialLocked) location.reload();
+        });
+    } catch (e) { console.error('qr lock watch error:', e); }
 }
 
 function eqpvErrorCard(msg) {
@@ -10887,6 +10957,35 @@ function showLeaveLedger(id) {
     }).catch(function() { showToast('تعذّر تحميل السجل — تأكد من قواعد Firebase', true); });
 }
 
+// ==================== قفل / فتح الـQR لكل معدة ====================
+// الحالة محفوظة في equipment/{id}/qrLocked — صفحة الـQR العامة (initEquipmentPublicViewPage) بتقرأها وتعرض "مقفول" بدل أي بيانات أو أزرار
+function toggleEquipmentQrLock(eqId) {
+    if (!hasPermission('all')) { showToast(RL('You do not have permission', 'ليس لديك صلاحية'), true); return; }
+    var equipment = equipmentData.find(function(e) { return e.id === eqId; });
+    if (!equipment) return;
+    if (!fbDb) { showToast('❌ قاعدة البيانات غير جاهزة', true); return; }
+    var willLock = !equipment.qrLocked;
+    var msg = willLock
+        ? 'قفل الـQR للمعدة "' + (equipment.name || '') + '"؟\nمن يمسحه هتظهر له صفحة "مقفول" بدون أي بيانات أو أزرار.'
+        : 'فتح الـQR للمعدة "' + (equipment.name || '') + '"؟\nهيرجع يعرض بيانات المعدة وأزرارها لمن يمسحه.';
+    if (!confirm(msg)) return;
+    var who = (currentUser && (currentUser.name || currentUser.username)) || 'غير معروف';
+    var nowIso = new Date().toISOString();
+    fbDb.ref('equipment/' + eqId).update({ qrLocked: willLock, qrLockedAt: nowIso, qrLockedBy: who }).then(function() {
+        equipment.qrLocked = willLock; equipment.qrLockedAt = nowIso; equipment.qrLockedBy = who;
+        saveToFirebase('changeLogs', {
+            equipmentId: eqId, equipmentCode: equipment.code || '', equipmentName: equipment.name || '',
+            changedBy: who, changedAt: nowIso,
+            changes: [{ field: 'qrLocked', label: 'قفل الـQR', oldValue: willLock ? 'مفتوح' : 'مقفول', newValue: willLock ? 'مقفول' : 'مفتوح' }]
+        });
+        showToast(willLock ? '🔒 تم قفل الـQR' : '🔓 تم فتح الـQR');
+        openEquipmentDetail(eqId);
+        debouncedRefresh();
+    }).catch(function(err) {
+        showToast('خطأ في الحفظ: ' + ((err && err.message) || err), true);
+    });
+}
+
 function printSingleQRLabel(eqId) {
     var equipment = equipmentData.find(function(e) { return e.id === eqId; });
     if (!equipment) { showToast('لم يتم العثور على المعدة', true); return; }
@@ -10896,6 +10995,92 @@ function printSingleQRLabel(eqId) {
 function openQRLabelsModal() {
     if (!equipmentData.length) { showToast('لا توجد معدات لعرضها', true); return; }
     openQRLabelsWindow(buildQRLabelsPage(equipmentData));
+}
+
+// ==================== استهلاك الوقود مقابل التزويدات (داخل سجل العدادات) ====================
+// المنطق: كل تزويدة بتملّي الخزان بالكامل، فكمية التزويدة الحالية = اللي استهلكته المعدة فعليًا من التزويدة اللي قبلها.
+// بنقسمها على ساعات التشغيل بين التزويدتين (فرق العداد) وعلى عدد الأيام.
+function getMeterReadingAtDate(eq, dateStr, fuelRec) {
+    if (fuelRec && +fuelRec.hours > 0) return { value: +fuelRec.hours, approx: false };
+    var log = (eq.hoursLog || []).filter(function(l) { return l && l.date && isFinite(+l.hours); })
+        .map(function(l) { return { d: String(l.date).slice(0, 10), h: +l.hours }; })
+        .sort(function(a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    if (!log.length) return null;
+    var exact = null, prev = null, next = null;
+    log.forEach(function(l) {
+        if (l.d === dateStr) exact = l;
+        else if (l.d < dateStr) prev = l;
+        else if (l.d > dateStr && !next) next = l;
+    });
+    if (exact) return { value: exact.h, approx: false };
+    if (prev && next) {
+        var t0 = new Date(prev.d + 'T00:00:00').getTime(), t1 = new Date(next.d + 'T00:00:00').getTime(), t = new Date(dateStr + 'T00:00:00').getTime();
+        if (t1 > t0) return { value: prev.h + (next.h - prev.h) * ((t - t0) / (t1 - t0)), approx: true };
+    }
+    return null;
+}
+
+function computeFuelConsumptionRows(eq) {
+    var byDate = {};
+    (fuelData || []).forEach(function(f) {
+        if (f.equipmentId !== eq.id || !f.date || !(+f.amount > 0)) return;
+        var d = String(f.date).slice(0, 10);
+        if (!byDate[d]) byDate[d] = { date: d, amount: 0, hoursRec: 0 };
+        byDate[d].amount += +f.amount;
+        if (+f.hours > 0) byDate[d].hoursRec = Math.max(byDate[d].hoursRec, +f.hours);
+    });
+    var list = Object.keys(byDate).sort().map(function(d) { return byDate[d]; });
+    var rows = [];
+    list.forEach(function(cur, i) {
+        var meter = getMeterReadingAtDate(eq, cur.date, { hours: cur.hoursRec });
+        var row = { date: cur.date, amount: cur.amount, meter: meter, days: null, hours: null, perHour: null, perDay: null, first: i === 0 };
+        if (i > 0) {
+            var prev = rows[i - 1];
+            row.days = Math.round((new Date(cur.date + 'T00:00:00') - new Date(prev.date + 'T00:00:00')) / 86400000);
+            if (row.days > 0) row.perDay = cur.amount / row.days;
+            if (meter && prev.meter) {
+                var dh = meter.value - prev.meter.value;
+                if (dh > 0) { row.hours = dh; row.perHour = cur.amount / dh; }
+            }
+        }
+        rows.push(row);
+    });
+    return rows;
+}
+
+function buildFuelConsumptionHtml(eq) {
+    var rows = computeFuelConsumptionRows(eq);
+    var title = '<div style="margin:16px 0 8px;font-weight:800;font-size:13px">⛽ ' + RL('Fuel Consumption vs Refuels', 'الاستهلاك مقابل التزويدات') + '</div>';
+    if (!rows.length) return title + '<div class="empty-state">' + RL('No fuel records for this equipment', 'لا توجد سجلات وقود لهذه المعدة') + '</div>';
+    if (rows.length < 2) return title + '<div class="empty-state">' + RL('At least two refuels are needed to calculate consumption', 'يلزم تزويدتان على الأقل لحساب الاستهلاك') + '</div>';
+
+    var valid = rows.filter(function(r) { return r.perHour != null; });
+    var sumL = valid.reduce(function(s, r) { return s + r.amount; }, 0);
+    var sumH = valid.reduce(function(s, r) { return s + r.hours; }, 0);
+    var avgHtml = sumH > 0 ? '<div style="margin-bottom:10px;background:#eef2f6;padding:8px;border-radius:12px"><span class="detail-label">📊 ' + RL('Average consumption:', 'متوسط الاستهلاك:') + '</span> <span class="detail-value" style="color:var(--accent)">' + (sumL / sumH).toFixed(2) + ' ' + RL('L/h', 'لتر/ساعة') + '</span></div>' : '';
+
+    var shown = rows.slice().reverse().slice(0, 30);
+    var body = shown.map(function(r) {
+        var approx = r.meter && r.meter.approx ? '~' : '';
+        return '<tr>' +
+            '<td style="padding:7px;text-align:center">' + escapeHtml(r.date) + '</td>' +
+            '<td style="padding:7px;text-align:center;font-weight:700">' + (+r.amount.toFixed(1)) + '</td>' +
+            '<td style="padding:7px;text-align:center">' + (r.first ? '—' : (r.days != null ? r.days : '—')) + '</td>' +
+            '<td style="padding:7px;text-align:center">' + (r.hours != null ? approx + (+r.hours.toFixed(1)) : '—') + '</td>' +
+            '<td style="padding:7px;text-align:center;font-weight:700;color:var(--accent)">' + (r.perHour != null ? r.perHour.toFixed(2) : '—') + '</td>' +
+            '<td style="padding:7px;text-align:center">' + (r.perDay != null ? r.perDay.toFixed(1) : '—') + '</td>' +
+            '</tr>';
+    }).join('');
+
+    var th = function(en, ar) { return '<th style="padding:7px">' + RL(en, ar) + '</th>'; };
+    return title + avgHtml +
+        '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr style="background:var(--primary);color:white">' +
+        th('Date', 'التاريخ') + th('Liters', 'لتر') + th('Days', 'أيام') + th('Hours', 'ساعات') + th('L/h', 'لتر/س') + th('L/day', 'لتر/يوم') +
+        '</tr></thead><tbody>' + body + '</tbody></table></div>' +
+        '<div style="font-size:10.5px;color:var(--gray);margin-top:6px">' +
+        RL('Each refuel (tank filled) = fuel consumed since the previous refuel, divided by meter hours between them. (~) = meter estimated between two readings.',
+           'كل تزويدة (خزان ممتلئ) = الوقود المستهلك منذ التزويدة السابقة، مقسومًا على ساعات العداد بينهما. (~) = العداد تقديري بين قراءتين.') +
+        '</div>';
 }
 
 function showHoursHistory(eqId) {
@@ -10924,7 +11109,7 @@ function showHoursHistory(eqId) {
         }).join('') + '</tbody></table>';
     
     document.getElementById('detail-title').innerHTML = '📈 ' + RL('Meter Log ', 'سجل عداد ') + escapeHtml(equipment.name);
-    document.getElementById('detail-content').innerHTML = '<div style="padding:14px">' + html + '<div style="margin-top:12px;text-align:center"><button class="save-btn" style="margin:0" onclick="exportHoursHistoryToExcel(\'' + equipment.id + '\')">📊 ' + RL('Export Excel', 'تصدير Excel') + '</button></div></div>';
+    document.getElementById('detail-content').innerHTML = '<div style="padding:14px">' + html + buildFuelConsumptionHtml(equipment) + '<div style="margin-top:12px;text-align:center"><button class="save-btn" style="margin:0" onclick="exportHoursHistoryToExcel(\'' + equipment.id + '\')">📊 ' + RL('Export Excel', 'تصدير Excel') + '</button></div></div>';
     document.getElementById('detail-modal').classList.add('active');
 }
 
@@ -11068,6 +11253,17 @@ function exportHoursHistoryToExcel(eqId) {
     var ws = XLSX.utils.json_to_sheet(wsData);
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'تاريخ_عداد_' + equipment.code);
+    var fuelRows = computeFuelConsumptionRows(equipment).map(function(r) {
+        return {
+            التاريخ: r.date,
+            'التزويدة (لتر)': +r.amount.toFixed(1),
+            'عدد الأيام': r.days != null ? r.days : '',
+            'ساعات التشغيل': r.hours != null ? +r.hours.toFixed(1) : '',
+            'لتر/ساعة': r.perHour != null ? +r.perHour.toFixed(2) : '',
+            'لتر/يوم': r.perDay != null ? +r.perDay.toFixed(1) : ''
+        };
+    });
+    if (fuelRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fuelRows), 'استهلاك_الوقود');
     XLSX.writeFile(wb, 'عداد_' + equipment.code + '_' + localDateStr(new Date()) + '.xlsx');
     showToast('تم التصدير');
 }
@@ -17548,7 +17744,7 @@ function requestApproval(type, data, description) {
 }
 
 function getPendingApprovalRequests() {
-    return approvalRequestsData.filter(function(r) { return r.status === 'pending'; })
+    return approvalRequestsData.filter(function(r) { return r.status === 'pending' && r.type !== 'qrScan'; })
         .sort(function(a, b) { return new Date(b.requestedAt) - new Date(a.requestedAt); });
 }
 
@@ -17573,6 +17769,59 @@ function applyMeterUpdateRequest(req, approverName) {
             try { cur.id = d.equipmentId; cur.hoursLog = log; checkHoursAnomalyAndNotify(cur, oldHours, newHours, req.requestedBy || 'QR'); } catch (e) {}
         });
     });
+}
+
+// ==================== إشعار المدير بفتح QR أي معدة إيجار ====================
+// أي حساب مدير: دور admin أو manager أو عنده صلاحية 'all' (مش لازم اسم الحساب admin)
+function isManagerAccount() {
+    if (!currentUser) return false;
+    return currentUser.role === 'admin' || currentUser.role === 'manager' ||
+        !!(currentUser.permissions && currentUser.permissions.indexOf('all') !== -1);
+}
+var _knownQrScanIds = null; // null = أول تحميل
+var _qrScanCleanupDone = false;
+function notifyNewQrScans() {
+    var scans = approvalRequestsData.filter(function(r) { return r.type === 'qrScan'; });
+    var ids = scans.map(function(r) { return r.id; });
+    var prev = _knownQrScanIds;
+    _knownQrScanIds = ids;
+    if (!isManagerAccount()) return;
+    var lastSeen = '';
+    try { lastSeen = localStorage.getItem('qrScanSeenAt') || ''; } catch (e) {}
+    try { localStorage.setItem('qrScanSeenAt', new Date().toISOString()); } catch (e) {}
+    var fresh;
+    if (prev === null) {
+        // أول تحميل: نلخّص اللي حصل من آخر مرة المدير فتح فيها البرنامج (لو في سجل سابق)
+        fresh = lastSeen ? scans.filter(function(r) { return r.requestedAt && r.requestedAt > lastSeen; }) : [];
+    } else {
+        fresh = scans.filter(function(r) { return prev.indexOf(r.id) === -1; });
+    }
+    // تنظيف دوري: نمسح سجلات الفتح الأقدم من 14 يوم (مرة في الجلسة)
+    if (!_qrScanCleanupDone && fbDb) {
+        _qrScanCleanupDone = true;
+        var cutoff = new Date(Date.now() - 14 * 86400000).toISOString();
+        scans.forEach(function(r) {
+            if (r.requestedAt && r.requestedAt < cutoff) { try { fbDb.ref('approvalRequests/' + r.id).remove().catch(function() {}); } catch (e) {} }
+        });
+    }
+    if (!fresh.length) return;
+    fresh.sort(function(a, b) { return new Date(a.requestedAt) - new Date(b.requestedAt); });
+    var text = fresh.slice(-5).map(function(r) {
+        var d = r.data || {};
+        var tm = '';
+        try { tm = new Date(r.requestedAt).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+        return (d.equipmentName || d.equipmentCode || 'معدة') + (d.equipmentCode ? ' (' + d.equipmentCode + ')' : '') + (tm ? ' — ' + tm : '') + (d.locked ? ' 🔒' : '');
+    }).join(' | ');
+    var title = prev === null ? ('📱 تم فتح QR لمعدات إيجار (' + fresh.length + ') منذ آخر زيارة') : '📱 تم فتح QR معدة إيجار';
+    showToast(title + ' — ' + text);
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+            new Notification(title, {
+                body: text,
+                icon: (typeof COMPANY_ICON_SQUARE_URI !== 'undefined' && COMPANY_ICON_SQUARE_URI) || undefined
+            });
+        } catch (e) {}
+    }
 }
 
 // ==================== إشعار طلبات تحديث العداد القادمة من الـQR (صفحة المعدات) ====================
@@ -17872,10 +18121,15 @@ function getAllSmartAlerts() {
     var rentExpired = rentExpiredRaw.filter(notDismissed('rentExpired', 'id'));
     var rentSoon = rentSoonRaw.filter(notDismissed('rentSoon', 'id'));
     var rentAbsence = rentAbsenceRaw.filter(notDismissed('rentAbsence', 'id'));
+    var qrScansRaw = isManagerAccount() ? approvalRequestsData.filter(function(r) {
+        return r.type === 'qrScan' && r.requestedAt && (nowTs - new Date(r.requestedAt).getTime()) < DISMISS_TTL;
+    }).sort(function(a, b) { return new Date(b.requestedAt) - new Date(a.requestedAt); }) : [];
+    var qrScans = qrScansRaw.filter(notDismissed('qrScan', 'id'));
 
     var totalCount = maintOverdue.length + maintSoon.length + licExpired.length + licSoon.length + lowStock.length + rentExpired.length + rentSoon.length + rentAbsence.length;
     var pendingReports = getPendingScheduledReports();
     totalCount += pendingReports.length;
+    totalCount += qrScans.length;
     var pendingApprovals = (currentUser && currentUser.role === 'admin') ? getPendingApprovalRequests()
         : ((currentUser && canEdit('equipment')) ? getPendingMeterRequests().concat(getPendingFuelNotices()) : []);
     totalCount += pendingApprovals.length;
@@ -17894,9 +18148,9 @@ function getAllSmartAlerts() {
     var fuelTheftFlagged = computeFuelTheftFlaggedCases('30').filter(function(c) { return !fuelTheftDismissed[c.key]; });
     totalCount += fuelTheftFlagged.length;
     return {
-        maintOverdue:maintOverdue, maintSoon:maintSoon, licExpired:licExpired, licSoon:licSoon, lowStock:lowStock, rentExpired:rentExpired, rentSoon:rentSoon, rentAbsence:rentAbsence,
+        maintOverdue:maintOverdue, maintSoon:maintSoon, licExpired:licExpired, licSoon:licSoon, lowStock:lowStock, rentExpired:rentExpired, rentSoon:rentSoon, rentAbsence:rentAbsence, qrScans:qrScans,
         pendingReports:pendingReports, pendingApprovals:pendingApprovals, pendingFaults:pendingFaults, pendingChecks:pendingChecks, pendingAccountRequests:pendingAccountRequests, pendingPasswordResets:pendingPasswordResets, tiresNeedMeasurement:tiresNeedMeasurement, tiresNearEndOfLife:tiresNearEndOfLife, fuelTheftFlagged:fuelTheftFlagged, totalCount:totalCount,
-        _raw: { maintOverdue:maintOverdueRaw, maintSoon:maintSoonRaw, licExpired:licExpiredRaw, licSoon:licSoonRaw, lowStock:lowStockRaw, rentExpired:rentExpiredRaw, rentSoon:rentSoonRaw, rentAbsence:rentAbsenceRaw }
+        _raw: { maintOverdue:maintOverdueRaw, maintSoon:maintSoonRaw, licExpired:licExpiredRaw, licSoon:licSoonRaw, lowStock:lowStockRaw, rentExpired:rentExpiredRaw, rentSoon:rentSoonRaw, rentAbsence:rentAbsenceRaw, qrScans:qrScansRaw }
     };
 }
 
@@ -17916,6 +18170,7 @@ function markAllAlertsRead() {
     markAll('rentExpired', 'id', raw.rentExpired);
     markAll('rentSoon', 'id', raw.rentSoon);
     markAll('rentAbsence', 'id', raw.rentAbsence);
+    markAll('qrScan', 'id', raw.qrScans || []);
     saveDismissedAlertKeys();
 }
 
@@ -17933,6 +18188,7 @@ function showSmartAlertBar() {
         var critical = a.rentAbsence.filter(function(x) { return x.streak >= 4; }).length;
         parts.push((critical ? '🔴' : '⚠️') + ' ' + a.rentAbsence.length + ' معدة إيجار غايبة متتالي');
     }
+    if (a.qrScans.length) parts.push('📱 ' + a.qrScans.length + ' فتح QR لمعدات إيجار');
     if (a.pendingReports.length) parts.push('📤 ' + a.pendingReports.length + ' تقرير دوري لسه ما اتبعتش');
     if (a.pendingApprovals.length) parts.push('✅ ' + a.pendingApprovals.length + ' طلب بانتظار موافقتك');
     if (a.pendingFaults.length) parts.push('🚨 ' + a.pendingFaults.length + ' بلاغ عطل جديد');
@@ -18006,6 +18262,11 @@ function openNotifCenter() {
                     '</div>';
             }).join('') + '</div>';
     }
+    html += section('📱 فتح QR لمعدات إيجار (آخر 24 ساعة)', '#0e7490', a.qrScans, function(r) {
+        var d = r.data || {};
+        var when = r.requestedAt ? new Date(r.requestedAt).toLocaleString('ar-EG') : '';
+        return row((d.equipmentName || '') + (d.equipmentCode ? ' (' + d.equipmentCode + ')' : '') + (d.locked ? ' 🔒' : ''), when + (d.locked ? ' — الـQR كان مقفول' : ''));
+    });
     if (a.pendingFaults.length) {
         html += '<div style="margin-bottom:14px"><div style="font-weight:700;font-size:13px;color:#dc2626;margin-bottom:6px">🚨 بلاغات أعطال جديدة (' + a.pendingFaults.length + ')</div>' +
             a.pendingFaults.map(function(r) {
@@ -21779,6 +22040,7 @@ function refreshUI() {
             var toolBadge = isTool ? '<span style="background:#e0f2fe;color:#075985;border-radius:8px;padding:2px 6px;font-size:9px;font-weight:700">🧰 ' + RL('Tool', 'أداة') + '</span>' : '';
             var hasPendingCheck = equipmentChecksData.some(function(c) { return c.equipmentId === eq.id && c.status === 'pending'; });
             var pendingCheckDot = hasPendingCheck ? '<span class="eq-check-alert-dot" title="' + RLA('Needs follow-up', 'فيه مراجعة محتاجة متابعة') + '"></span>' : '';
+            var qrLockBadge = eq.qrLocked === true ? ' <span title="' + RLA('QR is locked', 'الـQR مقفول') + '" style="font-size:12px">🔒</span>' : '';
             var checkStatus = getLatestEquipmentCheckStatus(eq.id);
             var checkStatusClass = checkStatus === 'good' ? ' eq-check-ok' : checkStatus === 'bad' ? ' eq-check-bad' : '';
             var quickCheckBtns = (hasPermission('all') || canAdd('equipmentChecks'))
@@ -21795,7 +22057,7 @@ function refreshUI() {
                 equipmentListHtml += '<div class="equipment-card' + checkStatusClass + '" data-eqid="' + eq.id + '" style="padding:3px 6px;cursor:pointer;margin-bottom:4px;border-radius:10px">' +
                     '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">' +
                     '<div style="flex:1;min-width:0">' +
-                    '<span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">' + escapeHtml(eq.code || eq.name) + '</span>' + pendingCheckDot +
+                    '<span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">' + escapeHtml(eq.code || eq.name) + '</span>' + pendingCheckDot + qrLockBadge +
                     (eq.code && eq.name ? ' <span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">- ' + escapeHtml(eq.name) + '</span>' : '') +
                     '</div>' +
                     toolBadge +
@@ -21826,7 +22088,7 @@ function refreshUI() {
                 equipmentListHtml += '<div class="equipment-card' + checkStatusClass + '" data-eqid="' + eq.id + '" style="padding:3px 6px;cursor:pointer;margin-bottom:4px;border-radius:10px;border-right:4px solid ' + eqHealthBorder + '">' +
                 '<div style="display:flex;align-items:center;gap:4px;margin-bottom:2px;flex-wrap:wrap">' +
                 '<div style="flex:1;min-width:0">' +
-                '<span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">' + escapeHtml(eq.code || eq.name) + '</span>' + pendingCheckDot +
+                '<span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">' + escapeHtml(eq.code || eq.name) + '</span>' + pendingCheckDot + qrLockBadge +
                 (rDriverName ? ' <span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">- ' + escapeHtml(rDriverName) + '</span>' : '') +
                 '</div>' +
                 '<span style="color:' + rGaugeColor + ';font-weight:800;font-size:9px;white-space:nowrap">' + rDaysLabel + '</span>' +
@@ -21846,7 +22108,7 @@ function refreshUI() {
                 equipmentListHtml += '<div class="equipment-card' + checkStatusClass + '" data-eqid="' + eq.id + '" style="padding:3px 6px;cursor:pointer;margin-bottom:4px;border-radius:10px;border-right:4px solid ' + eqHealthBorder + '">' +
                 '<div style="display:flex;align-items:center;gap:4px;margin-bottom:2px;flex-wrap:wrap">' +
                 '<div style="flex:1;min-width:0">' +
-                '<span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">' + escapeHtml(eq.code || eq.name) + '</span>' + pendingCheckDot +
+                '<span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">' + escapeHtml(eq.code || eq.name) + '</span>' + pendingCheckDot + qrLockBadge +
                 (eq.code && eq.name ? ' <span style="font-size:14px;font-weight:800;color:var(--primary);letter-spacing:.2px">- ' + escapeHtml(eq.name) + '</span>' : '') +
                 '</div>' +
                 '<span style="font-size:9px;color:#6b7a8d;white-space:nowrap">⏱️<b>' + formatNumber(eq.hours) + '</b> | 🔧<b>' + formatNumber(eq.nextHours) + '</b></span>' +
@@ -26346,6 +26608,8 @@ function attImpApply() {
     siteState.month = key; var mi = document.getElementById('site-month'); if (mi) mi.value = key;
     showToast('✅ اتحدّث شهر ' + key + ': ' + (nNew + nUpd) + ' موظف (' + nNew + ' جديد، ' + nUpd + ' تحديث)' + (nGone ? ' — واتشال ' + nGone + ' مش موجودين في الملف' : ''));
     var m = document.getElementById('adi-modal'); if (m) m.remove();
+    // بعد رفع ملف الموقع: اعرض تحديث أيام ومرتبات الورشة لنفس الشهر للمراجعة
+    if (hrCanView('hrSite') && (hasPermission('all') || canEdit('employees'))) setTimeout(function() { openHrSyncModal(key); }, 1500);
     try { siteRender(); } catch (e) {}
 }
 
@@ -26451,7 +26715,7 @@ var HR_SYNC = null;
 function hrSyncMatch(w, key) {
     var rows = (siteEmployeesData || []).filter(function(e) { return e.sitePeriods && e.sitePeriods[key]; }).map(function(e) { return siteRow(e, key); });
     var code = String(w.jobCode || '').trim();
-    return (code && rows.find(function(r) { return String(r.code).trim() === code || String(r.jobCode).trim() === code; })) || rows.find(function(r) { return attImpNorm(r.name) === attImpNorm(w.name); }) || null;
+    return (code && rows.find(function(r) { return String(r.code).trim() === code; })) || rows.find(function(r) { return attImpNorm(r.name) === attImpNorm(w.name); }) || null;
 }
 function hrSyncPlan() {
     var key = HR_SYNC.key, F = HR_SYNC.fields, out = { rows: [], same: 0, none: 0 };
@@ -26464,23 +26728,27 @@ function hrSyncPlan() {
         if (F.title && s.profession && String(s.profession).trim() !== String(w.title || '').trim()) d.push({ f: 'title', lbl: 'المسمى', from: w.title || '—', to: String(s.profession).trim() });
         var sw = parseFloat(s.p.wage) || 0;
         if (F.wage && sw > 0 && sw !== (parseFloat(per.dailyWage) || 0) && !per.locked) d.push({ f: 'wage', lbl: 'اليومية', from: per.dailyWage || '—', to: sw });
+        var sd = parseFloat(s.p.present);
+        if (F.days && !isNaN(sd) && !per.locked && !empPeriodLocked(key) && (sd !== (parseFloat(per.workDays) || 0) || per.linkAtt)) d.push({ f: 'days', lbl: 'أيام الحضور', from: per.workDays || 0, to: sd });
+        var sn = parseFloat(s.p.night);
+        if (F.night && !isNaN(sn) && !per.locked && !empPeriodLocked(key) && sn !== (parseFloat(per.nightDays) || 0)) d.push({ f: 'night', lbl: 'السهر', from: per.nightDays || 0, to: sn });
         if (d.length) out.rows.push({ w: w, s: s, d: d }); else out.same++;
     });
     return out;
 }
-function openHrSyncModal() {
+function openHrSyncModal(monthKey) {
     if (!(hasPermission('all') || canEdit('employees')) || !hrCanView('hrSite')) { showToast('⛔ غير مصرح', true); return; }
     var months = Object.keys(siteMonthKeys()).sort().reverse();
     if (!months.length) { showToast('مفيش بيانات موظفي موقع للمزامنة منها — استورد شهر الأول', true); return; }
-    HR_SYNC = { key: months[0], fields: { name: true, code: true, title: true, wage: true }, off: {} };
+    HR_SYNC = { key: months.indexOf(monthKey) >= 0 ? monthKey : months[0], fields: { days: true, night: true, name: true, code: true, title: true, wage: true }, off: {} };
     var old = document.getElementById('hrsync-modal'); if (old) old.remove();
     var ov = document.createElement('div'); ov.id = 'hrsync-modal';
     ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:12px';
     ov.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:540px;direction:rtl;font-family:inherit;max-height:94vh;overflow:auto">' +
         '<div style="font-size:16px;font-weight:800;color:#0d1b2a;margin-bottom:4px">🔄 مزامنة بيانات الورشة من موظفي الموقع</div>' +
         '<div style="font-size:11.5px;color:#64748b;line-height:1.7;margin-bottom:10px">بيطابق موظفي الورشة بموظفي الموقع (بالكود ثم بالاسم) وبيحدّث بيانات الورشة لتبقى نفس بيانات الموقع. اختار الشهر والبيانات اللي عايز تتزامن، وشيل علامة ✓ من أي موظف مش عايز تغيّره.</div>' +
-        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span style="font-size:12.5px;font-weight:700">شهر الموقع:</span><select id="hrsync-month" onchange="HR_SYNC.key=this.value;HR_SYNC.off={};hrSyncRender()" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-family:inherit;font-size:13px">' + months.map(function(m) { return '<option>' + m + '</option>'; }).join('') + '</select></div>' +
-        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px">' + [['name', 'الاسم'], ['code', 'الكود'], ['title', 'المسمى الوظيفي'], ['wage', 'اليومية للشهر']].map(function(x) {
+        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span style="font-size:12.5px;font-weight:700">شهر الموقع:</span><select id="hrsync-month" onchange="HR_SYNC.key=this.value;HR_SYNC.off={};hrSyncRender()" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-family:inherit;font-size:13px">' + months.map(function(m) { return '<option' + (m === HR_SYNC.key ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px">' + [['days', 'أيام الحضور'], ['night', 'السهر'], ['name', 'الاسم'], ['code', 'الكود'], ['title', 'المسمى الوظيفي'], ['wage', 'اليومية للشهر']].map(function(x) {
             return '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" checked onchange="HR_SYNC.fields.' + x[0] + '=this.checked;hrSyncRender()"> ' + x[1] + '</label>'; }).join('') + '</div>' +
         '<div id="hrsync-body"></div>' +
         '<div style="display:flex;gap:8px;margin-top:12px"><button id="hrsync-go" onclick="hrSyncApply()" style="flex:2;padding:12px;background:#059669;color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">✅ تحديث</button>' +
@@ -26505,12 +26773,16 @@ function hrSyncApply() {
     var plan = hrSyncPlan(), key = HR_SYNC.key, n = 0;
     plan.rows.forEach(function(r) {
         if (HR_SYNC.off[r.w.id]) return;
-        var upd = { id: r.w.id }, wage = null;
-        r.d.forEach(function(x) { if (x.f === 'wage') wage = x.to; else upd[x.f] = x.to; });
+        var upd = { id: r.w.id }, wage = null, days = null, night = null;
+        r.d.forEach(function(x) { if (x.f === 'wage') wage = x.to; else if (x.f === 'days') days = x.to; else if (x.f === 'night') night = x.to; else upd[x.f] = x.to; });
         if (Object.keys(upd).length > 1) { upd.updatedAt = new Date().toISOString(); saveToFirebase('employees', upd); Object.assign(r.w, upd); }
-        if (wage != null) {
+        if (wage != null || days != null || night != null) {
             var rec = Object.assign(empSalNewRec(r.w, key), empAllPeriods(r.w)[key] || {});
-            rec.dailyWage = wage; empSalSave(r.w, key, rec, 'مزامنة من موظفي الموقع');
+            if (wage != null) rec.dailyWage = wage;
+            // أيام العمل من ملف الموقع، ونفك الربط بالحضور اليومي عشان مايكتبش فوقها
+            if (days != null) { rec.workDays = days; rec.linkAtt = false; rec.areaManual = false; }
+            if (night != null) rec.nightDays = night;
+            empSalSave(r.w, key, rec, 'مزامنة من موظفي الموقع');
         }
         n++;
     });
