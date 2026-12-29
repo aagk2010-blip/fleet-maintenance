@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v2026.12.29-PRO-RENTAL (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v1 (2026-12-29 PRO-RENTAL-AI-MAPS) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>Equipment Maintenance Service — PRO</title>
+<title>EMS — PRO v1</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -3875,8 +3875,113 @@ html[data-theme="dark"] #rental-daily-modal div[style*="background:#e0f2fe"] {
   box-shadow: var(--ems-shadow-hover) !important;
 }
 .rental-card.ems-rcard.is-done {
-  border-top: 3px solid #10b981 !important;
+  background: linear-gradient(180deg, #e8f8f0 0%, #f1fbf6 100%) !important;
+  border: 1px solid #86efac !important;
+  border-top: 4px solid #10b981 !important;
 }
+.rental-card.ems-rcard.is-done .ems-rcard-head {
+  border-bottom-color: rgba(16, 185, 129, 0.22);
+}
+.rental-card.ems-rcard.is-done .ems-rmet,
+.rental-card.ems-rcard.is-done .ems-rcard-quick,
+.rental-card.ems-rcard.is-done .ems-rcard-note {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-color: rgba(16, 185, 129, 0.28) !important;
+}
+.rental-card.ems-rcard.is-done .ems-rcard-foot button {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(16, 185, 129, 0.28);
+}
+.rental-card.ems-rcard.is-done .ems-ring-track {
+  stroke: rgba(16, 185, 129, 0.20);
+}
+html[data-theme="dark"] .rental-card.ems-rcard.is-done {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.17) 0%, rgba(15, 38, 34, 0.94) 100%) !important;
+  border: 1px solid rgba(52, 211, 153, 0.42) !important;
+  border-top: 4px solid #10b981 !important;
+}
+html[data-theme="dark"] .rental-card.ems-rcard.is-done .ems-rmet,
+html[data-theme="dark"] .rental-card.ems-rcard.is-done .ems-rcard-quick,
+html[data-theme="dark"] .rental-card.ems-rcard.is-done .ems-rcard-note {
+  background: rgba(15, 28, 28, 0.62) !important;
+  border-color: rgba(52, 211, 153, 0.28) !important;
+}
+html[data-theme="dark"] .rental-card.ems-rcard.is-done .ems-rcard-foot button {
+  background: rgba(15, 28, 28, 0.62);
+  border-color: rgba(52, 211, 153, 0.28);
+}
+
+/* Today's Recorded Total Hours Summary Banner */
+.ems-rcard-today-total {
+  margin: 2px 12px 8px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ems-rtot-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #065f46;
+}
+.ems-rtot-main strong {
+  font-family: var(--mono);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #047857;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 1px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(16, 185, 129, 0.30);
+}
+.ems-rtot-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ems-rtot-parts span {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #065f46;
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  font-variant-numeric: tabular-nums;
+}
+.ems-rtot-parts span.is-brk { color: #92400e; border-color: rgba(245, 158, 11, 0.35); background: rgba(254, 243, 199, 0.85); }
+.ems-rtot-parts span.is-ext { color: #075985; border-color: rgba(14, 116, 144, 0.30); background: rgba(224, 242, 254, 0.85); }
+.ems-rtot-parts span.is-ded { color: #991b1b; border-color: rgba(220, 38, 38, 0.35); background: rgba(254, 226, 226, 0.85); }
+
+html[data-theme="dark"] .ems-rcard-today-total {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.38);
+}
+html[data-theme="dark"] .ems-rtot-main { color: #a7f3d0; }
+html[data-theme="dark"] .ems-rtot-main strong {
+  color: #6ee7b7;
+  background: rgba(6, 78, 59, 0.55);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+html[data-theme="dark"] .ems-rtot-parts span {
+  background: rgba(6, 78, 59, 0.45);
+  color: #d1fae5;
+  border-color: rgba(52, 211, 153, 0.28);
+}
+html[data-theme="dark"] .ems-rtot-parts span.is-brk { color: #fde68a; background: rgba(120, 53, 15, 0.45); border-color: rgba(251, 191, 36, 0.35); }
+html[data-theme="dark"] .ems-rtot-parts span.is-ext { color: #bae6fd; background: rgba(12, 74, 110, 0.45); border-color: rgba(56, 189, 248, 0.35); }
+html[data-theme="dark"] .ems-rtot-parts span.is-ded { color: #fecaca; background: rgba(127, 29, 29, 0.45); border-color: rgba(248, 113, 113, 0.35); }
+
+/* Hide duplicate tall banner in ultra-compact table row mode (total already shown in status pill!) */
+#rental-equipment-list.ems-rv-table .ems-rcard-today-total { display: none; }
 .rental-card.ems-rcard.is-pend {
   border-top: 3px solid #f59e0b !important;
 }
@@ -4250,7 +4355,8 @@ html[data-theme="dark"] .ems-rcard-save:not(.is-update) {
   gap: 8px;
 }
 #rental-equipment-list.ems-rv-table .rental-card.ems-rcard.is-done {
-  border-inline-start-color: #10b981 !important;
+  border-top: 1px solid #86efac !important;
+  border-inline-start: 4px solid #10b981 !important;
 }
 #rental-equipment-list.ems-rv-table .ems-rcard-head {
   flex: 1 1 210px;
@@ -31246,6 +31352,12 @@ function renderRentalEquipment() {
         var arcPath = pct>=1 ? 'M 44 6 A 38 38 0 1 1 43.99 6' : 'M 44 6 A 38 38 0 '+(pct>0.5?1:0)+' 1 '+x2.toFixed(2)+' '+y2.toFixed(2);
         var hasDed = !!(todayRec && (todayRec.deductionHours > 0 || todayRec.deductionReason));
         var canQuickAdd = isAdmin || (typeof canAdd === 'function' && canAdd('rental'));
+        var tBasic = todayRec ? (Number(todayRec.basicHours) || 0) : 0;
+        var tBreak = todayRec ? (Number(todayRec.breakHours) || 0) : 0;
+        var tExtra = todayRec ? (Number(todayRec.extraHours) || 0) : 0;
+        var tDed   = todayRec ? (Number(todayRec.deductionHours) || 0) : 0;
+        var tTotal = Math.round((tBasic + tBreak + tExtra) * 100) / 100;
+        var fmtH = function(n) { return Math.round((Number(n) || 0) * 100) / 100; };
         html +=
         '<div class="rental-card ems-rcard'+(todayRec?' is-done':' is-pend')+'" data-rid="'+escapeHtml(rid)+'" data-recorded="'+(todayRec?'1':'0')+'" data-days="'+daysCount+'" data-code="'+escapeHtml(eqLabel)+'" data-company="'+escapeHtml(r.company||'')+'" data-search="'+escapeHtml([eqLabel,r.company||'',drv?drv.name:'',eq?eq.name||'':'',eq?eq.projectSite||'':''].join(' ').toLowerCase())+'">'+
           // Zone A: Clean Header
@@ -31256,7 +31368,7 @@ function renderRentalEquipment() {
                 '<span class="ems-rcard-name">'+escapeHtml(eqLabel)+'</span>'+
               '</div>'+
               '<div class="ems-rcard-chips">'+
-                '<span class="ems-rcard-status '+(todayRec?'ok':'wait')+'">'+(todayRec?'● مسجّل اليوم':'● لم يسجّل اليوم')+'</span>'+
+                '<span class="ems-rcard-status '+(todayRec?'ok':'wait')+'">'+(todayRec?'● مسجّل اليوم · '+fmtH(tTotal)+' س':'● لم يسجّل اليوم')+'</span>'+
                 (r.company?'<span class="ems-rcard-chip">🏢 '+escapeHtml(r.company)+'</span>':'')+
                 (drv?'<span class="ems-rcard-chip">👷 '+escapeHtml(drv.name)+'</span>':'')+
               '</div>'+
@@ -31286,6 +31398,17 @@ function renderRentalEquipment() {
               '<div class="ems-rmet is-extra"><span class="v">'+(Math.round(sumExtra*10)/10)+'</span><span class="l">إضافي (س)</span></div>'+
             '</div>'+
           '</div>'+
+
+          (todayRec ?
+          '<div class="ems-rcard-today-total">'+
+            '<div class="ems-rtot-main"><span>⏱️ إجمالي اليوم المسجّل</span><strong dir="ltr">'+fmtH(tTotal)+' س</strong></div>'+
+            '<div class="ems-rtot-parts">'+
+              '<span>أساسي '+fmtH(tBasic)+'</span>'+
+              (tBreak > 0 ? '<span class="is-brk">راحة '+fmtH(tBreak)+'</span>' : '')+
+              (tExtra !== 0 ? '<span class="is-ext">إضافي '+fmtH(tExtra)+'</span>' : '')+
+              (tDed > 0 ? '<span class="is-ded">خصم -'+fmtH(tDed)+'</span>' : '')+
+            '</div>'+
+          '</div>' : '')+
 
           '<div class="ems-rcard-notewrap">'+
             '<input type="text" class="ems-rcard-note" value="'+(todayRec?escapeHtml(todayRec.notes||'').replace(/"/g,'&quot;'):'')+'" placeholder="'+(todayRec?'📝 أضف ملاحظة لليوم (يُحفظ تلقائيًا)...':'📝 ملاحظة اليوم — تُفعَّل بعد تسجيل الحضور')+'"'+(todayRec?'':' disabled')+' onblur="saveRentalInlineNotes(\''+rid+'\',\''+todayStr+'\',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()">'+
