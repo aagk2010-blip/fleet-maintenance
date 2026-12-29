@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v2 (2026-12-29 PRO-RENTAL-PERMS-FIX) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v3 (2026-12-29 HOME-PRO-REDESIGN) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>EMS — PRO v2</title>
+<title>EMS — PRO v3</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -4394,6 +4394,513 @@ html[data-theme="dark"] .ems-rcard-save:not(.is-update) {
 #rental-equipment-list.ems-rv-table .ems-rcard-foot button { flex: 0 0 auto; padding: 6px 8px; font-size: 10.5px; }
 </style>
 
+
+<style id="ems-home-pro-v3-css">
+/* ═══════════════════════════════════════════════════════════════════════
+   PART 10H — World-Class Home Dashboard Redesign (v3)
+   Inspired by Fleetio / Linear / Stripe / Odoo 18 Enterprise UI
+   ═══════════════════════════════════════════════════════════════════════ */
+
+#view-home {
+  padding-bottom: 40px;
+}
+
+/* ── 1. Executive Hero Banner (shown on desktop AND sleekly compact on mobile!) ── */
+#view-home .dash-hero.ems-hero-v3 {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 14px 14px 0 !important;
+  padding: 22px 22px !important;
+  border-radius: 22px !important;
+  background: linear-gradient(128deg, #091525 0%, #0f2540 52%, #0c4257 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 18px 40px rgba(9, 21, 37, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+  color: #fff !important;
+  position: relative;
+  overflow: hidden;
+}
+@media (min-width: 1024px) {
+  #view-home .dash-hero.ems-hero-v3 {
+    margin: 20px 24px 0 !important;
+    padding: 28px 34px !important;
+  }
+}
+.ems-hero-mesh {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(520px 260px at 88% 12%, rgba(232, 160, 32, 0.22), transparent 62%),
+    radial-gradient(480px 260px at 14% 92%, rgba(14, 165, 233, 0.22), transparent 60%);
+  pointer-events: none;
+}
+#view-home .dash-hero-text {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  flex: 1;
+}
+.ems-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+#view-home .dash-hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px !important;
+  letter-spacing: 1.8px !important;
+  color: #fcd34d !important;
+  background: rgba(232, 160, 32, 0.16);
+  border: 1px solid rgba(232, 160, 32, 0.34);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 700 !important;
+}
+#view-home .dash-hero-eyebrow::before { content: '' !important; }
+.ems-hero-date {
+  font-size: 11.5px;
+  color: rgba(226, 232, 240, 0.80);
+  font-weight: 600;
+}
+#view-home .dash-hero-title {
+  font-size: 24px !important;
+  font-weight: 900 !important;
+  color: #fff !important;
+  letter-spacing: -0.02em;
+  margin: 0 !important;
+  line-height: 1.25;
+}
+@media (min-width: 1024px) {
+  #view-home .dash-hero-title { font-size: 29px !important; }
+}
+#view-home .dash-hero-sub {
+  font-size: 12.5px !important;
+  color: rgba(226, 232, 240, 0.74) !important;
+  margin-top: 5px !important;
+  max-width: 560px !important;
+  line-height: 1.55;
+}
+.ems-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.ems-hcta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.16s ease;
+}
+.ems-hcta:hover {
+  background: rgba(255, 255, 255, 0.17);
+  border-color: rgba(255, 255, 255, 0.34);
+  transform: translateY(-1px);
+}
+.ems-hcta.primary {
+  background: linear-gradient(135deg, #e8a020, #d98d12);
+  color: #0b192c;
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(232, 160, 32, 0.32);
+  font-weight: 800;
+}
+.ems-hcta.primary:hover { filter: brightness(1.06); }
+.ems-hcta kbd {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  padding: 1px 5px;
+  border-radius: 5px;
+  direction: ltr;
+}
+@media (max-width: 600px) {
+  .ems-hcta kbd { display: none; }
+  .ems-hcta { font-size: 11px; padding: 7px 10px; }
+}
+
+/* Live Fleet Readiness Ring inside Hero */
+#view-home .dash-hero-art.ems-hero-art-v3 {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 118px !important;
+  height: 118px !important;
+  filter: none !important;
+  flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  #view-home .dash-hero-art.ems-hero-art-v3 { display: none !important; }
+}
+.ems-hero-readiness-ring {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  backdrop-filter: blur(8px);
+}
+.ems-hero-readiness-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ems-hr-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 7;
+}
+.ems-hr-fill {
+  fill: none;
+  stroke: #10b981;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 263.89;
+  stroke-dashoffset: 263.89;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+}
+.ems-hr-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.ems-hr-center strong {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+}
+.ems-hr-center span {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: rgba(226, 232, 240, 0.78);
+  margin-top: 4px;
+}
+
+/* ── 2. Enterprise KPI Strip (#stats-summary) ── */
+#view-home #stats-summary.stats-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  padding: 14px 14px 6px !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+@media (min-width: 640px) {
+  #view-home #stats-summary.stats-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+@media (min-width: 1024px) {
+  #view-home #stats-summary.stats-row {
+    padding: 18px 24px 8px !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+#view-home .stat-card.kpi-v3 {
+  position: relative;
+  background: var(--ems-surface) !important;
+  border: 1px solid var(--ems-border) !important;
+  border-radius: 16px !important;
+  padding: 14px 14px 13px !important;
+  text-align: start !important;
+  box-shadow: var(--ems-shadow-card) !important;
+  cursor: pointer;
+  display: flex !important;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+  transition: transform 0.17s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+#view-home .stat-card.kpi-v3::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--kpi-accent, #0e7490);
+}
+#view-home .stat-card.kpi-v3:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--ems-shadow-hover) !important;
+  border-color: var(--kpi-accent, #0e7490) !important;
+}
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.kpi-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: var(--kpi-soft, rgba(14, 116, 144, 0.10));
+}
+.kpi-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--kpi-accent, #0e7490);
+  background: var(--kpi-soft, rgba(14, 116, 144, 0.10));
+  white-space: nowrap;
+}
+#view-home .stat-card.kpi-v3 .stat-number {
+  font-family: var(--mono) !important;
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  color: var(--ems-text) !important;
+  -webkit-text-fill-color: var(--ems-text) !important;
+  font-variant-numeric: tabular-nums;
+}
+#view-home .stat-card.kpi-v3 .stat-label {
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: var(--ems-text-muted) !important;
+  margin: 0 !important;
+}
+.kpi-navy    { --kpi-accent: #0f2540; --kpi-soft: rgba(15, 37, 64, 0.10); }
+.kpi-emerald { --kpi-accent: #059669; --kpi-soft: rgba(16, 185, 129, 0.12); }
+.kpi-rose    { --kpi-accent: #e11d48; --kpi-soft: rgba(225, 29, 72, 0.11); }
+.kpi-amber   { --kpi-accent: #d97706; --kpi-soft: rgba(245, 158, 11, 0.13); }
+.kpi-violet  { --kpi-accent: #7c3aed; --kpi-soft: rgba(124, 58, 237, 0.11); }
+.kpi-cyan    { --kpi-accent: #0284c7; --kpi-soft: rgba(2, 132, 199, 0.12); }
+html[data-theme="dark"] .kpi-navy    { --kpi-accent: #94a3b8; --kpi-soft: rgba(148, 163, 184, 0.16); }
+html[data-theme="dark"] .kpi-emerald { --kpi-accent: #34d399; --kpi-soft: rgba(16, 185, 129, 0.18); }
+html[data-theme="dark"] .kpi-rose    { --kpi-accent: #fb7185; --kpi-soft: rgba(244, 63, 94, 0.18); }
+html[data-theme="dark"] .kpi-amber   { --kpi-accent: #fbbf24; --kpi-soft: rgba(245, 158, 11, 0.18); }
+html[data-theme="dark"] .kpi-violet  { --kpi-accent: #a78bfa; --kpi-soft: rgba(139, 92, 246, 0.18); }
+html[data-theme="dark"] .kpi-cyan    { --kpi-accent: #38bdf8; --kpi-soft: rgba(56, 189, 248, 0.18); }
+.kpi-urgent { border-color: rgba(225, 29, 72, 0.45) !important; }
+
+/* ── 3. Main Layout & Sidebar Cards ── */
+@media (min-width: 1024px) {
+  #view-home .home-layout {
+    padding: 14px 24px 36px !important;
+    grid-template-columns: minmax(0, 1fr) 348px !important;
+    gap: 20px !important;
+  }
+}
+#view-home .home-panel,
+#view-home .home-sections {
+  background: var(--ems-surface) !important;
+  border: 1px solid var(--ems-border) !important;
+  border-radius: 20px !important;
+  padding: 16px !important;
+  margin: 0 !important;
+  box-shadow: var(--ems-shadow-card) !important;
+}
+#view-home .section-title {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: var(--ems-text) !important;
+  margin-bottom: 10px !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── 4. Modern 2-Column Semantic Quick Actions Buttons ── */
+#view-home .ems-qa-grid-v3 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+  padding: 0 !important;
+}
+#view-home .ems-qa-grid-v3 .home-quick-btn {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 9px !important;
+  padding: 11px 11px !important;
+  border-radius: 13px !important;
+  background: var(--ems-surface-2) !important;
+  border: 1px solid var(--ems-border) !important;
+  color: var(--ems-text) !important;
+  box-shadow: none !important;
+  text-align: start !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  min-height: 52px;
+  transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease !important;
+}
+#view-home .ems-qa-grid-v3 .home-quick-btn.qa-span2 {
+  grid-column: 1 / -1;
+  justify-content: center !important;
+}
+#view-home .ems-qa-grid-v3 .home-quick-btn .qi {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px;
+  border-radius: 9px !important;
+  font-size: 15px !important;
+  margin: 0 !important;
+  background: var(--qa-soft, rgba(15, 23, 42, 0.08)) !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+#view-home .ems-qa-grid-v3 .home-quick-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--qa-accent, var(--ems-amber)) !important;
+  background: var(--qa-soft, var(--ems-amber-soft)) !important;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08) !important;
+}
+#view-home .ems-qa-grid-v3 .qa-navy    { --qa-accent: #0f2540; --qa-soft: rgba(15, 37, 64, 0.10); }
+#view-home .ems-qa-grid-v3 .qa-amber   { --qa-accent: #d97706; --qa-soft: rgba(245, 158, 11, 0.14); }
+#view-home .ems-qa-grid-v3 .qa-violet  { --qa-accent: #7c3aed; --qa-soft: rgba(124, 58, 237, 0.12); }
+#view-home .ems-qa-grid-v3 .qa-teal    { --qa-accent: #0284c7; --qa-soft: rgba(2, 132, 199, 0.12); }
+#view-home .ems-qa-grid-v3 .qa-emerald { --qa-accent: #059669; --qa-soft: rgba(16, 185, 129, 0.13); }
+#view-home .ems-qa-grid-v3 .qa-slate   { --qa-accent: #475569; --qa-soft: rgba(100, 116, 139, 0.12); }
+/* Primary Refresh button highlighted subtly */
+#view-home .ems-qa-grid-v3 #force-refresh-btn {
+  background: linear-gradient(135deg, #0b192c, #173454) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+#view-home .ems-qa-grid-v3 #force-refresh-btn .qi {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+html[data-theme="dark"] #view-home .ems-qa-grid-v3 .qa-navy    { --qa-accent: #94a3b8; --qa-soft: rgba(148, 163, 184, 0.16); }
+html[data-theme="dark"] #view-home .ems-qa-grid-v3 .qa-amber   { --qa-accent: #fbbf24; --qa-soft: rgba(245, 158, 11, 0.18); }
+html[data-theme="dark"] #view-home .ems-qa-grid-v3 .qa-violet  { --qa-accent: #a78bfa; --qa-soft: rgba(139, 92, 246, 0.20); }
+html[data-theme="dark"] #view-home .ems-qa-grid-v3 .qa-teal    { --qa-accent: #38bdf8; --qa-soft: rgba(56, 189, 248, 0.18); }
+html[data-theme="dark"] #view-home .ems-qa-grid-v3 .qa-emerald { --qa-accent: #34d399; --qa-soft: rgba(16, 185, 129, 0.18); }
+html[data-theme="dark"] #view-home .ems-qa-grid-v3 .qa-slate   { --qa-accent: #94a3b8; --qa-soft: rgba(148, 163, 184, 0.15); }
+html[data-theme="dark"] #view-home .ems-qa-grid-v3 #force-refresh-btn {
+  background: linear-gradient(135deg, #e8a020, #c88a18) !important;
+  color: #0b192c !important;
+}
+html[data-theme="dark"] #view-home .ems-qa-grid-v3 #force-refresh-btn .qi {
+  background: rgba(11, 25, 44, 0.16) !important;
+}
+
+/* ── 5. Refined App Sections Launcher (#home-app-grid) ── */
+#view-home #home-app-grid.app-grid {
+  gap: 14px 10px !important;
+  padding: 6px 0 2px !important;
+}
+#view-home #home-app-grid .app-tile {
+  padding: 8px 4px;
+  border-radius: 14px;
+  transition: transform 0.16s ease, background 0.16s ease !important;
+}
+#view-home #home-app-grid .app-tile:hover {
+  transform: translateY(-2px);
+  background: var(--ems-surface-2);
+}
+#view-home #home-app-grid .app-tile-icon {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 15px !important;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
+  font-size: 22px !important;
+}
+#view-home #home-app-grid .app-tile-label {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: var(--ems-text) !important;
+  margin-top: 2px;
+}
+
+/* ── 6. Refined Analytics Chart Cards (.hdash-card) ── */
+#view-home #home-dash-section .hdash-card,
+#view-home #home-usage-cards .stat-card {
+  background: var(--ems-surface) !important;
+  border: 1px solid var(--ems-border) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--ems-shadow-card) !important;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+#view-home #home-dash-section .hdash-card:hover {
+  border-color: var(--ems-border-strong) !important;
+  box-shadow: var(--ems-shadow-hover) !important;
+}
+#view-home #home-dash-section .hdash-card-head {
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--ems-border);
+}
+#view-home #home-dash-section .hdash-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ems-surface-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+#view-home #home-dash-section .hdash-title {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  color: var(--ems-text) !important;
+}
+#view-home #home-dash-section .hdash-more {
+  border-radius: 999px !important;
+  border: 1px solid var(--ems-border) !important;
+  background: var(--ems-surface-2) !important;
+  color: var(--ems-teal) !important;
+  padding: 5px 12px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  transition: all 0.15s ease !important;
+}
+#view-home #home-dash-section .hdash-more:hover {
+  background: var(--ems-amber-soft) !important;
+  border-color: var(--ems-amber) !important;
+  color: var(--ems-text) !important;
+}
+html[data-theme="dark"] #view-home #home-dash-section .hdash-more {
+  color: #38bdf8 !important;
+}
+#view-home #home-usage-cards.stats-row {
+  gap: 12px !important;
+  padding: 4px 0 0 !important;
+}
+#view-home .hdash-period {
+  border-radius: 999px !important;
+  padding: 4px 12px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border: 1px solid var(--ems-border) !important;
+  background: var(--ems-surface) !important;
+  color: var(--ems-text-muted) !important;
+}
+</style>
+
 </head>
 <body>
 <!-- ═══════════════════════════════════════════════════════════════════════
@@ -4548,7 +5055,43 @@ html[data-theme="dark"] .ems-rcard-save:not(.is-update) {
   <div class="page-topbar"><div class="page-topbar-title"><span id="header-title">📊 لوحة القيادة</span><span id="sync-status-placeholder" style="display:none"></span></div><div class="page-topbar-actions"><span id="conn-indicator" title="حالة الاتصال">🔴</span><button id="global-search-toggle" class="ems-topbar-search-pill" title="بحث سريع وأوامر (Ctrl+K)"><span>🔍</span><span class="ems-search-pill-text">بحث سريع...</span><kbd class="ems-kbd">Ctrl+K</kbd></button><button id="ems-briefing-btn" onclick="window.openDailyBriefingModal && window.openDailyBriefingModal()" title="ملخص الوردية اليومي">📋</button><button id="ems-toolkit-btn" onclick="window.openSiteToolkitModal && window.openSiteToolkitModal()" title="أدوات الموقع السريعة">🧮</button><button id="kiosk-mode-btn" title="شاشة الإدارة">🖥️</button><button id="export-pdf-btn" title="تصدير PDF">📄</button><button id="notif-settings-btn" title="الإشعارات">🔔</button></div></div><div class="page-topbar-sync" id="sync-status">جاري الاتصال...</div>
   <div id="alert-bar" style="display:none"></div>
   
-  <div id="view-home"><div class="dash-hero"><div class="dash-hero-deco"><svg viewBox="0 0 24 24"><use href="#ic-crane"/></svg></div><div class="dash-hero-text"><div class="dash-hero-eyebrow">Equipment Maintenance Service</div><div class="dash-hero-title"><span class="i18n-label" data-en="Dashboard" data-ar="لوحة القيادة"></span></div><div class="dash-hero-sub"><span class="i18n-label" data-en="Real-time tracking of equipment, maintenance, and fuel status across all sites." data-ar="متابعة حالة المعدات والصيانة والوقود لحظة بلحظة عبر جميع المواقع."></span></div></div><div class="dash-hero-art"><svg viewBox="0 0 24 24"><use href="#ic-gauge"/></svg></div></div><div id="report-reminder-banner"></div><div class="stats-row" id="stats-summary"></div><div class="home-layout"><div class="home-main"><div id="home-hr-section"></div><div id="home-usage-section"><div class="hdash-head"><div class="section-title">📊 <span class="i18n-label" data-en="Equipment Usage: Owned vs Rented" data-ar="استخدام المعدات: الملك والإيجار"></span></div></div><div id="home-usage-note"></div><div class="stats-row" id="home-usage-cards"></div></div><div class="hdash-section" id="home-dash-section"><div class="hdash-head"><div class="section-title">📈 <span class="i18n-label" data-en="Interactive Dashboard" data-ar="لوحة التحكم التفاعلية"></span></div><span class="hdash-period" id="home-dash-period"></span></div><div class="hdash-grid"><div class="hdash-card solo c-hours"><div class="hdash-card-head"><span class="hdash-ico">⏱️</span><span class="hdash-title">ساعات التشغيل</span></div><div class="hdash-body"><canvas id="chart-home-hours"></canvas></div></div><div class="hdash-card solo c-cost"><div class="hdash-card-head"><span class="hdash-ico">💰</span><span class="hdash-title">تكلفة الإيجار</span></div><div class="hdash-body"><canvas id="chart-home-cost"></canvas></div></div><div class="hdash-card c-split"><div class="hdash-card-head"><span class="hdash-ico">🥧</span><span class="hdash-title">ملك مقابل إيجار</span></div><div class="hdash-body"><canvas id="chart-home-split"></canvas></div></div><div class="hdash-card c-fleet"><div class="hdash-card-head"><span class="hdash-ico">🥧</span><span class="hdash-title">حالة المعدات</span><span class="hdash-kpi" id="hdash-kpi-fleet"></span></div><div class="hdash-body"><canvas id="home-chart-fleet"></canvas></div></div><div class="hdash-card wide c-fuel"><div class="hdash-card-head"><span class="hdash-ico">⛽</span><span class="hdash-title">اتجاه الوقود — نفس الفترة من آخر 6 دورات</span><span class="hdash-kpi" id="hdash-kpi-fuel"></span></div><div class="hdash-body"><canvas id="home-chart-fuel"></canvas></div><button class="hdash-more" onclick="switchView('fuel')">التفاصيل ‹</button></div><div class="hdash-card wide c-top"><div class="hdash-card-head"><span class="hdash-ico">🏆</span><span class="hdash-title">أعلى 10 معدات استخدامًا</span><span class="hdash-kpi" id="hdash-kpi-top"></span></div><div class="hdash-body" id="home-chart-top-wrap"><canvas id="home-chart-top"></canvas></div><button class="hdash-more" onclick="switchView('analytics')">كل التحليلات ‹</button></div><div class="hdash-card wide c-maint"><div class="hdash-card-head"><span class="hdash-ico">🔧</span><span class="hdash-title">الصيانات المكتملة — نفس الفترة</span><span class="hdash-kpi" id="hdash-kpi-maint"></span></div><div class="hdash-body"><canvas id="home-chart-maint"></canvas></div><button class="hdash-more" onclick="switchView('maintenance')">التفاصيل ‹</button></div></div></div></div><div class="home-side"><div class="home-panel home-quick"><div class="hdash-head"><div class="section-title">⚡ <span class="i18n-label" data-en="Quick Actions" data-ar="إجراءات سريعة"></span></div></div><div class="home-quick-actions"><button id="force-refresh-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">🔄</span><span class="i18n-label" data-en="Refresh" data-ar="تحديث البيانات"></span></button><button id="ai-analysis-btn" onclick="openAiAnalysisModal()" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">🤖</span><span class="i18n-label" data-en="AI Analysis" data-ar="تحليل ذكي AI"></span></button><button onclick="openAiReportModal()" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">🤖</span><span class="i18n-label" data-en="AI Report" data-ar="تقرير AI"></span></button><button onclick="openExecutiveDashboard()" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">📊</span><span class="i18n-label" data-en="Executive" data-ar="لوحة تنفيذية"></span></button><button id="data-manager-btn" onclick="openDataManagerModal()" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">🗑️</span><span class="i18n-label" data-en="Data & Storage" data-ar="البيانات والمساحة"></span></button><button id="ems-home-briefing-btn" onclick="window.openDailyBriefingModal && window.openDailyBriefingModal()" class="home-quick-btn ems-qa-highlight"><span class="qi">📋</span><span class="i18n-label" data-en="Shift Briefing" data-ar="ملخص الوردية"></span></button><button id="ems-home-toolkit-btn" onclick="window.openSiteToolkitModal && window.openSiteToolkitModal()" class="home-quick-btn ems-qa-highlight"><span class="qi">🧮</span><span class="i18n-label" data-en="Site Tools" data-ar="أدوات الموقع"></span></button></div></div><div class="section home-sections"><div class="section-title">📂 <span class="i18n-label" data-en="Sections" data-ar="الأقسام"></span></div><div id="home-app-grid" class="app-grid"></div></div></div></div></div>
+  <div id="view-home"><div class="dash-hero ems-hero-v3">
+  <div class="ems-hero-mesh" aria-hidden="true"></div>
+  <div class="dash-hero-text">
+    <div class="ems-hero-meta">
+      <span class="dash-hero-eyebrow">HASSAN ALLAM · EMS</span>
+      <span class="ems-hero-date" id="ems-home-live-date"></span>
+    </div>
+    <div class="dash-hero-title" id="ems-home-greeting"><span class="i18n-label" data-en="Dashboard" data-ar="لوحة القيادة"></span></div>
+    <div class="dash-hero-sub"><span class="i18n-label" data-en="Real-time tracking of equipment, maintenance, and fuel status across all sites." data-ar="متابعة حالة المعدات والصيانة والوقود لحظة بلحظة عبر جميع المواقع."></span></div>
+    <div class="ems-hero-ctas">
+      <button type="button" class="ems-hcta primary" onclick="window.openDailyBriefingModal && window.openDailyBriefingModal()">📋 ملخص الوردية</button>
+      <button type="button" class="ems-hcta" onclick="window.openEmsCommandPalette && window.openEmsCommandPalette()">🔍 بحث سريع <kbd>Ctrl+K</kbd></button>
+      <button type="button" class="ems-hcta" onclick="switchView('map')">🗺️ الخريطة الحية</button>
+      <button type="button" class="ems-hcta" onclick="switchView('rental')">🚧 الإيجار</button>
+    </div>
+  </div>
+  <div class="dash-hero-art ems-hero-art-v3">
+    <div class="ems-hero-readiness-ring">
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="42" class="ems-hr-track"/>
+        <circle cx="50" cy="50" r="42" class="ems-hr-fill" id="ems-hero-ring-fill"/>
+      </svg>
+      <div class="ems-hr-center">
+        <strong id="ems-hero-ready-pct">—</strong>
+        <span>جاهزية الأسطول</span>
+      </div>
+    </div>
+  </div>
+</div><div id="report-reminder-banner"></div><div class="stats-row" id="stats-summary"></div><div class="home-layout"><div class="home-main"><div id="home-hr-section"></div><div id="home-usage-section"><div class="hdash-head"><div class="section-title">📊 <span class="i18n-label" data-en="Equipment Usage: Owned vs Rented" data-ar="استخدام المعدات: الملك والإيجار"></span></div></div><div id="home-usage-note"></div><div class="stats-row" id="home-usage-cards"></div></div><div class="hdash-section" id="home-dash-section"><div class="hdash-head"><div class="section-title">📈 <span class="i18n-label" data-en="Interactive Dashboard" data-ar="لوحة التحكم التفاعلية"></span></div><span class="hdash-period" id="home-dash-period"></span></div><div class="hdash-grid"><div class="hdash-card solo c-hours"><div class="hdash-card-head"><span class="hdash-ico">⏱️</span><span class="hdash-title">ساعات التشغيل</span></div><div class="hdash-body"><canvas id="chart-home-hours"></canvas></div></div><div class="hdash-card solo c-cost"><div class="hdash-card-head"><span class="hdash-ico">💰</span><span class="hdash-title">تكلفة الإيجار</span></div><div class="hdash-body"><canvas id="chart-home-cost"></canvas></div></div><div class="hdash-card c-split"><div class="hdash-card-head"><span class="hdash-ico">🥧</span><span class="hdash-title">ملك مقابل إيجار</span></div><div class="hdash-body"><canvas id="chart-home-split"></canvas></div></div><div class="hdash-card c-fleet"><div class="hdash-card-head"><span class="hdash-ico">🥧</span><span class="hdash-title">حالة المعدات</span><span class="hdash-kpi" id="hdash-kpi-fleet"></span></div><div class="hdash-body"><canvas id="home-chart-fleet"></canvas></div></div><div class="hdash-card wide c-fuel"><div class="hdash-card-head"><span class="hdash-ico">⛽</span><span class="hdash-title">اتجاه الوقود — نفس الفترة من آخر 6 دورات</span><span class="hdash-kpi" id="hdash-kpi-fuel"></span></div><div class="hdash-body"><canvas id="home-chart-fuel"></canvas></div><button class="hdash-more" onclick="switchView('fuel')">التفاصيل ‹</button></div><div class="hdash-card wide c-top"><div class="hdash-card-head"><span class="hdash-ico">🏆</span><span class="hdash-title">أعلى 10 معدات استخدامًا</span><span class="hdash-kpi" id="hdash-kpi-top"></span></div><div class="hdash-body" id="home-chart-top-wrap"><canvas id="home-chart-top"></canvas></div><button class="hdash-more" onclick="switchView('analytics')">كل التحليلات ‹</button></div><div class="hdash-card wide c-maint"><div class="hdash-card-head"><span class="hdash-ico">🔧</span><span class="hdash-title">الصيانات المكتملة — نفس الفترة</span><span class="hdash-kpi" id="hdash-kpi-maint"></span></div><div class="hdash-body"><canvas id="home-chart-maint"></canvas></div><button class="hdash-more" onclick="switchView('maintenance')">التفاصيل ‹</button></div></div></div></div><div class="home-side"><div class="home-panel home-quick"><div class="hdash-head"><div class="section-title">⚡ <span class="i18n-label" data-en="Quick Actions" data-ar="إجراءات سريعة"></span></div></div><div class="home-quick-actions ems-qa-grid-v3">
+  <button id="force-refresh-btn" class="home-quick-btn qa-navy"><span class="qi">🔄</span><span class="qt"><span class="i18n-label" data-en="Refresh" data-ar="تحديث البيانات"></span></span></button>
+  <button id="ems-home-briefing-btn" onclick="window.openDailyBriefingModal && window.openDailyBriefingModal()" class="home-quick-btn qa-amber"><span class="qi">📋</span><span class="qt"><span class="i18n-label" data-en="Shift Briefing" data-ar="ملخص الوردية"></span></span></button>
+  <button id="ai-analysis-btn" onclick="openAiAnalysisModal()" class="home-quick-btn qa-violet"><span class="qi">✨</span><span class="qt"><span class="i18n-label" data-en="AI Analysis" data-ar="تحليل ذكي AI"></span></span></button>
+  <button onclick="openAiReportModal()" class="home-quick-btn qa-violet"><span class="qi">🧠</span><span class="qt"><span class="i18n-label" data-en="AI Report" data-ar="تقرير AI"></span></span></button>
+  <button onclick="openExecutiveDashboard()" class="home-quick-btn qa-teal"><span class="qi">📊</span><span class="qt"><span class="i18n-label" data-en="Executive" data-ar="لوحة تنفيذية"></span></span></button>
+  <button id="ems-home-toolkit-btn" onclick="window.openSiteToolkitModal && window.openSiteToolkitModal()" class="home-quick-btn qa-emerald"><span class="qi">🧮</span><span class="qt"><span class="i18n-label" data-en="Site Tools" data-ar="أدوات الموقع"></span></span></button>
+  <button id="data-manager-btn" onclick="openDataManagerModal()" class="home-quick-btn qa-slate qa-span2"><span class="qi">🗄️</span><span class="qt"><span class="i18n-label" data-en="Data & Storage" data-ar="إدارة البيانات والمساحة"></span></span></button>
+</div></div><div class="section home-sections"><div class="section-title">📂 <span class="i18n-label" data-en="Sections" data-ar="الأقسام"></span></div><div id="home-app-grid" class="app-grid"></div></div></div></div></div>
   <div id="view-sites" style="display:none"><div style="padding:14px">
     <div class="search-box"><span>🔍</span><input type="text" id="search-site" placeholder="بحث باسم الموقع..."></div>
     <div style="display:flex;gap:8px;margin-bottom:10px">
@@ -26404,14 +26947,16 @@ function updateHomeStatsAndList() {
         var expiredLicenses = driversData.filter(function(d) { return d.licenseExpiry && new Date(d.licenseExpiry) < new Date() && d.status === 'نشط'; }).length;
         var totalMaintCost = maintenanceSchedules.reduce(function(sum, m) { return sum + (parseFloat(m.estimatedCost) || 0); }, 0);
 
-        document.getElementById('stats-summary').innerHTML = '<div class="stat-card"><div class="stat-number">' + equipmentData.length + '</div><div class="stat-label">' + RL('Equipment', 'المعدات') + '</div></div>' +
-            '<div class="stat-card"><div class="stat-number" style="color:var(--success)">' + working + '</div><div class="stat-label">' + RL('Working', 'تعمل') + ' ✅</div></div>' +
-            '<div class="stat-card"><div class="stat-number" style="color:var(--danger)">' + overdue + '</div><div class="stat-label">' + RL('Overdue', 'متأخرة') + ' ⚠️</div></div>' +
-            '<div class="stat-card"><div class="stat-number" style="color:var(--warning)">' + scheduled + '</div><div class="stat-label">' + RL('Scheduled', 'مجدولة') + ' 🔧</div></div>' +
-            '<div class="stat-card"><div class="stat-number" style="color:var(--purple)">' + shortagesCount + '</div><div class="stat-label">' + RL('Shortages', 'نواقص') + ' 📦</div></div>' +
-            '<div class="stat-card"><div class="stat-number" style="color:var(--info)">' + formatNumber(totalFuel) + '</div><div class="stat-label">' + RL('Liters', 'لتر') + ' ⛽</div></div>' +
-            (expiredLicenses > 0 ? '<div class="stat-card" style="border:2px solid var(--danger)"><div class="stat-number" style="color:var(--danger)">' + expiredLicenses + '</div><div class="stat-label">' + RL('Expired License', 'رخصة منتهية') + ' ❌</div></div>' : '') +
-            (totalMaintCost > 0 ? '<div class="stat-card"><div class="stat-number" style="color:var(--success);font-size:12px">' + totalMaintCost.toLocaleString() + '</div><div class="stat-label">' + RL('EGP Maintenance', 'ج.م صيانة') + ' 💰</div></div>' : '');
+        document.getElementById('stats-summary').innerHTML =
+            '<div class="stat-card kpi-v3 kpi-navy" onclick="switchView(\'equipment\')" role="button" tabindex="0"><div class="kpi-top"><span class="kpi-ico">🏗️</span><span class="kpi-tag">' + RL('Fleet', 'الأسطول') + '</span></div><div class="stat-number">' + equipmentData.length + '</div><div class="stat-label">' + RL('Equipment', 'إجمالي المعدات') + '</div></div>' +
+            '<div class="stat-card kpi-v3 kpi-emerald" onclick="switchView(\'equipment\')" role="button" tabindex="0"><div class="kpi-top"><span class="kpi-ico">✅</span><span class="kpi-tag">' + (equipmentData.length ? Math.round((working / equipmentData.length) * 100) + '%' : '0%') + '</span></div><div class="stat-number">' + working + '</div><div class="stat-label">' + RL('Working', 'تعمل الآن') + '</div></div>' +
+            '<div class="stat-card kpi-v3 kpi-rose" onclick="switchView(\'equipment\')" role="button" tabindex="0"><div class="kpi-top"><span class="kpi-ico">⚠️</span><span class="kpi-tag">' + RL('Alert', 'تنبيه') + '</span></div><div class="stat-number">' + overdue + '</div><div class="stat-label">' + RL('Overdue', 'صيانة متأخرة') + '</div></div>' +
+            '<div class="stat-card kpi-v3 kpi-amber" onclick="switchView(\'maintenance\')" role="button" tabindex="0"><div class="kpi-top"><span class="kpi-ico">🔧</span><span class="kpi-tag">' + RL('Plan', 'خطة') + '</span></div><div class="stat-number">' + scheduled + '</div><div class="stat-label">' + RL('Scheduled', 'صيانة مجدولة') + '</div></div>' +
+            '<div class="stat-card kpi-v3 kpi-violet" onclick="switchView(\'inventory\')" role="button" tabindex="0"><div class="kpi-top"><span class="kpi-ico">📦</span><span class="kpi-tag">' + RL('Stock', 'مخزن') + '</span></div><div class="stat-number">' + shortagesCount + '</div><div class="stat-label">' + RL('Shortages', 'نواقص المخزن') + '</div></div>' +
+            '<div class="stat-card kpi-v3 kpi-cyan" onclick="switchView(\'fuel\')" role="button" tabindex="0"><div class="kpi-top"><span class="kpi-ico">⛽</span><span class="kpi-tag">' + RL('Fuel', 'وقود') + '</span></div><div class="stat-number">' + formatNumber(totalFuel) + '</div><div class="stat-label">' + RL('Liters', 'إجمالي اللترات') + '</div></div>' +
+            (expiredLicenses > 0 ? '<div class="stat-card kpi-v3 kpi-rose kpi-urgent" onclick="switchView(\'employees\')" role="button" tabindex="0"><div class="kpi-top"><span class="kpi-ico">🪪</span><span class="kpi-tag">' + RL('Expired', 'منتهية') + '</span></div><div class="stat-number">' + expiredLicenses + '</div><div class="stat-label">' + RL('Expired License', 'رخصة منتهية') + '</div></div>' : '') +
+            (totalMaintCost > 0 ? '<div class="stat-card kpi-v3 kpi-emerald" onclick="switchView(\'maintenance\')" role="button" tabindex="0"><div class="kpi-top"><span class="kpi-ico">💰</span><span class="kpi-tag">EGP</span></div><div class="stat-number" style="font-size:19px">' + totalMaintCost.toLocaleString() + '</div><div class="stat-label">' + RL('EGP Maintenance', 'تكلفة الصيانة') + '</div></div>' : '');
+        if (typeof window.emsHomeUpdateHeroMeta === 'function') { window.emsHomeUpdateHeroMeta(working, equipmentData.length); }
 
         renderHomeAppGrid({ equipmentCount: equipmentData.length, overdue: overdue, scheduled: scheduled, shortagesCount: shortagesCount, expiredLicenses: expiredLicenses });
     } catch (err) {
@@ -38414,6 +38959,52 @@ document.addEventListener('DOMContentLoaded', function() {
         : 'لا توجد معدات غير مسجّلة لها سجل سابق للتعبئة', filled > 0 ? 'success' : 'info');
     }
   };
+})();
+</script>
+
+
+
+<script id="ems-home-pro-v3-js">
+(function() {
+  'use strict';
+  window.emsHomeUpdateHeroMeta = function(working, total) {
+    var dateEl = document.getElementById('ems-home-live-date');
+    if (dateEl) {
+      try {
+        var now = new Date();
+        dateEl.textContent = now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      } catch (e) {}
+    }
+    var greetEl = document.getElementById('ems-home-greeting');
+    if (greetEl) {
+      var hr = new Date().getHours();
+      var g = hr < 12 ? 'صباح الخير' : hr < 17 ? 'مساء الخير' : 'مساء النور';
+      var uName = '';
+      try {
+        if (typeof currentUser !== 'undefined' && currentUser && (currentUser.name || currentUser.username)) {
+          uName = String(currentUser.name || currentUser.username).trim().split(/\s+/)[0];
+        }
+      } catch (e) {}
+      greetEl.textContent = uName ? (g + '، ' + uName) : g;
+    }
+    var pct = total > 0 ? Math.round((working / total) * 100) : 0;
+    var pctEl = document.getElementById('ems-hero-ready-pct');
+    var fillEl = document.getElementById('ems-hero-ring-fill');
+    if (pctEl) pctEl.textContent = total > 0 ? (pct + '%') : '—';
+    if (fillEl) {
+      var C = 263.89;
+      fillEl.style.strokeDashoffset = (C - (C * Math.max(0, Math.min(100, pct)) / 100)).toFixed(2);
+      fillEl.style.stroke = pct >= 80 ? '#10b981' : pct >= 60 ? '#f59e0b' : '#ef4444';
+    }
+  };
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+      var eqs = [];
+      try { eqs = Array.isArray(equipmentData) ? equipmentData : []; } catch (e) {}
+      var w = eqs.filter(function(e) { return e.status === 'يعمل'; }).length;
+      window.emsHomeUpdateHeroMeta(w, eqs.length);
+    }, 900);
+  });
 })();
 </script>
 
