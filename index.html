@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v1 (2026-12-29 PRO-RENTAL-AI-MAPS) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v2 (2026-12-29 PRO-RENTAL-PERMS-FIX) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>EMS — PRO v1</title>
+<title>EMS — PRO v2</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -10427,7 +10427,7 @@ function proceedToApp() {
         if (!canFull('fuel'))      css += '#delete-all-fuel-btn{display:none!important}';
         if (!canFull('maintenance')) css += '#delete-all-maintenance-btn{display:none!important}';
         if (!canFull('inventory'))  css += '#delete-all-inventory-btn{display:none!important}';
-        if (!canAdd('rental'))      css += '#add-rental-btn,#add-rental-daily-btn,#ems-rental-toolbar-add-daily-btn,#ems-rental-fill-prev-btn,#delete-all-rental-btn{display:none!important}';
+        if (!canAdd('rental'))      css += '#add-rental-btn,#add-rental-daily-btn,#ems-rental-toolbar-add-daily-btn,#delete-all-rental-btn{display:none!important}';
         if (!canEdit('rental'))     css += '#rental-wa-btn{display:none!important}';
         css += '#admin-panel-btn,#notif-settings-btn{display:none!important}';
 
@@ -31351,7 +31351,9 @@ function renderRentalEquipment() {
         var x2=44+38*Math.cos(angle), y2=44+38*Math.sin(angle);
         var arcPath = pct>=1 ? 'M 44 6 A 38 38 0 1 1 43.99 6' : 'M 44 6 A 38 38 0 '+(pct>0.5?1:0)+' 1 '+x2.toFixed(2)+' '+y2.toFixed(2);
         var hasDed = !!(todayRec && (todayRec.deductionHours > 0 || todayRec.deductionReason));
-        var canQuickAdd = isAdmin || (typeof canAdd === 'function' && canAdd('rental'));
+        // مثل الملف الأصلي تمامًا: لوحة التسجيل السريع لليوم الحالي تظهر لجميع المستخدمين (بما فيهم المشاهدة فقط)،
+        // بينما التعديل في الأيام الأخرى أو التقرير الداخلي أو حذف/تعديل العقد يظل مقتصرًا على المدير وصلاحيات الإضافة.
+        var canQuickAdd = true;
         var tBasic = todayRec ? (Number(todayRec.basicHours) || 0) : 0;
         var tBreak = todayRec ? (Number(todayRec.breakHours) || 0) : 0;
         var tExtra = todayRec ? (Number(todayRec.extraHours) || 0) : 0;
