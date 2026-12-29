@@ -3844,6 +3844,450 @@ html[data-theme="dark"] #rental-daily-modal div[style*="background:#e0f2fe"] {
 }
 </style>
 
+
+<style id="ems-rental-cards-v2-css">
+/* ═══════════ PART 10G — Sleek Enterprise Quick-Add Rental Cards ═══════════ */
+@media (min-width: 1024px) {
+  #rental-equipment-list:not(.ems-rv-table) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important;
+    gap: 14px !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+}
+
+.rental-card.ems-rcard {
+  background: var(--ems-surface) !important;
+  border: 1px solid var(--ems-border) !important;
+  border-radius: 16px !important;
+  padding: 0 !important;
+  margin-bottom: 0 !important;
+  overflow: hidden;
+  box-shadow: var(--ems-shadow-card) !important;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  position: relative;
+}
+.rental-card.ems-rcard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ems-shadow-hover) !important;
+}
+.rental-card.ems-rcard.is-done {
+  border-top: 3px solid #10b981 !important;
+}
+.rental-card.ems-rcard.is-pend {
+  border-top: 3px solid #f59e0b !important;
+}
+
+/* Zone A: Header */
+.ems-rcard-head {
+  padding: 12px 13px 9px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--ems-border);
+}
+.ems-rcard-titlewrap { min-width: 0; flex: 1; }
+.ems-rcard-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ems-text);
+  margin-bottom: 5px;
+}
+.ems-rcard-ico { font-size: 15px; flex-shrink: 0; }
+.ems-rcard-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ems-rcard-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.ems-rcard-status {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ems-rcard-status.ok {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.ems-rcard-status.wait {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.32);
+}
+html[data-theme="dark"] .ems-rcard-status.ok { color: #6ee7b7; }
+html[data-theme="dark"] .ems-rcard-status.wait { color: #fcd34d; }
+
+.ems-rcard-chip {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ems-text-muted);
+  background: var(--ems-surface-3);
+  border: 1px solid var(--ems-border);
+  border-radius: 6px;
+  padding: 1px 7px;
+  white-space: nowrap;
+  max-width: 165px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ems-rcard-head-acts {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.ems-rcard-head-acts button {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--ems-border);
+  background: var(--ems-surface-2);
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.14s ease;
+}
+.ems-rcard-head-acts button:hover {
+  border-color: var(--ems-amber);
+  background: var(--ems-amber-soft);
+}
+.ems-rcard-head-acts button.danger:hover {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+/* Zone B: Ring + Mini Metrics + Note */
+.ems-rcard-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px 6px;
+}
+.ems-rcard-ring {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+.ems-rcard-ring svg { width: 56px; height: 56px; display: block; }
+.ems-ring-track { stroke: var(--ems-surface-3); }
+.ems-rcard-ring-txt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.ems-rcard-ring-txt strong {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 800;
+}
+.ems-rcard-ring-txt span {
+  font-size: 8.5px;
+  color: var(--ems-text-muted);
+  margin-top: 2px;
+  font-weight: 700;
+}
+.ems-rcard-metrics {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ems-rmet {
+  background: var(--ems-surface-2);
+  border: 1px solid var(--ems-border);
+  border-radius: 10px;
+  padding: 6px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.ems-rmet .v {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ems-text);
+  font-variant-numeric: tabular-nums;
+}
+.ems-rmet .l {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ems-text-muted);
+  white-space: nowrap;
+}
+.ems-rmet.is-extra .v { color: var(--ems-teal); }
+html[data-theme="dark"] .ems-rmet.is-extra .v { color: #38bdf8; }
+
+.ems-rcard-notewrap {
+  padding: 0 13px 9px;
+}
+.ems-rcard-note {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px dashed var(--ems-border-strong);
+  background: var(--ems-surface-2);
+  color: var(--ems-text);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.ems-rcard-note:focus { border-style: solid; border-color: var(--ems-teal); }
+.ems-rcard-note:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Zone C: Organized Quick-Entry Panel */
+.ems-rcard-quick {
+  margin: 0 12px 10px;
+  padding: 10px;
+  background: var(--ems-surface-2);
+  border: 1px solid var(--ems-border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ems-rcard-quick-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ems-rcard-quick-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ems-text);
+}
+.ems-rcard-shifts {
+  display: flex;
+  gap: 4px;
+}
+.ems-rcard-shifts button {
+  border: 1px solid var(--ems-border-strong);
+  background: var(--ems-surface);
+  color: var(--ems-text-muted);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+.ems-rcard-shifts button:hover {
+  border-color: var(--ems-amber);
+  background: var(--ems-amber-soft);
+  color: var(--ems-text);
+}
+.ems-rcard-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ems-rtime {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ems-rtime > span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ems-text-muted);
+}
+.ems-rtime input[type="time"] {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--ems-border-strong) !important;
+  background: var(--ems-surface) !important;
+  color: var(--ems-text) !important;
+  border-radius: 9px !important;
+  padding: 7px 8px !important;
+  font-family: var(--mono) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  outline: none;
+}
+.ems-rtime input[type="time"]:focus {
+  border-color: var(--ems-amber) !important;
+  box-shadow: 0 0 0 2px rgba(232, 160, 32, 0.18);
+}
+
+.ems-rcard-opts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ems-rbrk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ems-text);
+  cursor: pointer;
+}
+.ems-rbrk input { width: 15px; height: 15px; accent-color: #d97706; cursor: pointer; }
+.ems-rded-toggle {
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  background: rgba(220, 38, 38, 0.06);
+  color: #b91c1c;
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ems-rded-toggle.has-ded {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: #dc2626;
+}
+html[data-theme="dark"] .ems-rded-toggle { color: #fca5a5; }
+.ems-rded-box {
+  grid-template-columns: 95px 1fr;
+  gap: 6px;
+}
+.ems-rded-box input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(220, 38, 38, 0.35) !important;
+  background: var(--ems-surface) !important;
+  color: var(--ems-text) !important;
+  border-radius: 8px !important;
+  padding: 6px 8px !important;
+  font-size: 11.5px !important;
+  font-family: inherit;
+}
+
+.ems-rcard-save {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 12px !important;
+  font-family: inherit;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  color: #fff;
+  background: linear-gradient(135deg, #0b192c, #173654);
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.15s ease;
+  box-shadow: 0 3px 10px rgba(11, 25, 44, 0.20);
+}
+.ems-rcard-save:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.ems-rcard-save.is-update {
+  background: linear-gradient(135deg, #059669, #047857);
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.24);
+}
+html[data-theme="dark"] .ems-rcard-save:not(.is-update) {
+  background: linear-gradient(135deg, #e8a020, #c88a18);
+  color: #0b192c;
+}
+
+/* Zone D: Footer Actions */
+.ems-rcard-foot {
+  margin-top: auto;
+  display: flex;
+  gap: 6px;
+  padding: 0 12px 11px;
+}
+.ems-rcard-foot button {
+  flex: 1;
+  border: 1px solid var(--ems-border);
+  background: var(--ems-surface-2);
+  color: var(--ems-text);
+  border-radius: 9px;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.ems-rcard-foot button:hover {
+  border-color: var(--ems-amber);
+  background: var(--ems-amber-soft);
+}
+
+/* Compact Table / Batch Row Mode (#rental-equipment-list.ems-rv-table) */
+#rental-equipment-list.ems-rv-table {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+  max-width: none !important;
+}
+#rental-equipment-list.ems-rv-table .rental-card.ems-rcard {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid var(--ems-border) !important;
+  border-inline-start: 4px solid #f59e0b !important;
+  padding: 6px 8px !important;
+  gap: 8px;
+}
+#rental-equipment-list.ems-rv-table .rental-card.ems-rcard.is-done {
+  border-inline-start-color: #10b981 !important;
+}
+#rental-equipment-list.ems-rv-table .ems-rcard-head {
+  flex: 1 1 210px;
+  border: none;
+  padding: 4px 6px;
+}
+#rental-equipment-list.ems-rv-table .ems-rcard-stats {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+}
+#rental-equipment-list.ems-rv-table .ems-rcard-ring { width: 42px; height: 42px; }
+#rental-equipment-list.ems-rv-table .ems-rcard-ring svg { width: 42px; height: 42px; }
+#rental-equipment-list.ems-rv-table .ems-rcard-ring-txt strong { font-size: 12px; }
+#rental-equipment-list.ems-rv-table .ems-rcard-ring-txt span { display: none; }
+#rental-equipment-list.ems-rv-table .ems-rcard-metrics { display: none; }
+#rental-equipment-list.ems-rv-table .ems-rcard-notewrap { display: none; }
+#rental-equipment-list.ems-rv-table .ems-rcard-quick {
+  flex: 2 1 390px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 6px 8px;
+  gap: 6px;
+}
+#rental-equipment-list.ems-rv-table .ems-rcard-quick-top { display: none; }
+#rental-equipment-list.ems-rv-table .ems-rcard-times { display: flex; gap: 6px; flex: 1 1 200px; }
+#rental-equipment-list.ems-rv-table .ems-rtime > span { display: none; }
+#rental-equipment-list.ems-rv-table .ems-rtime { flex: 1; }
+#rental-equipment-list.ems-rv-table .ems-rcard-opts { flex: 0 0 auto; }
+#rental-equipment-list.ems-rv-table .ems-rbrk span { font-size: 10px; }
+#rental-equipment-list.ems-rv-table .ems-rded-box { width: 100%; }
+#rental-equipment-list.ems-rv-table .ems-rcard-save { width: auto; flex: 0 0 auto; padding: 7px 14px !important; }
+#rental-equipment-list.ems-rv-table .ems-rcard-foot { flex: 0 0 auto; margin: 0; padding: 0; }
+#rental-equipment-list.ems-rv-table .ems-rcard-foot button { flex: 0 0 auto; padding: 6px 8px; font-size: 10.5px; }
+</style>
+
 </head>
 <body>
 <!-- ═══════════════════════════════════════════════════════════════════════
@@ -4318,6 +4762,18 @@ html[data-theme="dark"] #rental-daily-modal div[style*="background:#e0f2fe"] {
           </select>
           <span id="ems-rental-filter-count" class="ems-eq-count-badge">0</span>
           <button type="button" class="ems-pill-btn" onclick="window.emsRentalResetFilters()">مسح</button>
+          <select id="ems-rental-sort-select" class="ems-ctrl-select" onchange="window.emsRentalApplyFilters()" title="ترتيب">
+            <option value="default">↕️ الترتيب الأصلي</option>
+            <option value="unrecorded">⏳ غير المسجّل أولاً</option>
+            <option value="days_desc">📅 الأكثر أيامًا</option>
+            <option value="company">🏢 حسب المقاول</option>
+            <option value="code">🔢 حسب الكود</option>
+          </select>
+          <div class="ems-view-toggle">
+            <button type="button" id="ems-rv-cards-btn" class="active" onclick="window.emsRentalSetViewMode('cards')" title="عرض الكروت">⊞</button>
+            <button type="button" id="ems-rv-table-btn" onclick="window.emsRentalSetViewMode('table')" title="وضع الإدخال السريع (جدول)">☰</button>
+          </div>
+          <button type="button" id="ems-rental-fill-prev-btn" class="ems-pill-btn" onclick="window.emsRentalPrefillFromLast()" title="تعبئة أوقات غير المسجّل اليوم من آخر يوم عمل سابق للمعدة (بدون حفظ تلقائي)">📋 تعبئة من آخر يوم</button>
           <button type="button" id="ems-rental-toolbar-add-daily-btn" class="ems-pill-btn primary" onclick="openAddDailyModal()">➕ تسجيل يوم عمل</button>
         </div>
 
@@ -9865,7 +10321,7 @@ function proceedToApp() {
         if (!canFull('fuel'))      css += '#delete-all-fuel-btn{display:none!important}';
         if (!canFull('maintenance')) css += '#delete-all-maintenance-btn{display:none!important}';
         if (!canFull('inventory'))  css += '#delete-all-inventory-btn{display:none!important}';
-        if (!canAdd('rental'))      css += '#add-rental-btn,#add-rental-daily-btn,#ems-rental-toolbar-add-daily-btn,#delete-all-rental-btn{display:none!important}';
+        if (!canAdd('rental'))      css += '#add-rental-btn,#add-rental-daily-btn,#ems-rental-toolbar-add-daily-btn,#ems-rental-fill-prev-btn,#delete-all-rental-btn{display:none!important}';
         if (!canEdit('rental'))     css += '#rental-wa-btn{display:none!important}';
         css += '#admin-panel-btn,#notif-settings-btn{display:none!important}';
 
@@ -30788,57 +31244,86 @@ function renderRentalEquipment() {
         var todayStatus = todayRec ? '✅ مسجّل اليوم' : '⏳ لم يسجّل اليوم';
         var x2=44+38*Math.cos(angle), y2=44+38*Math.sin(angle);
         var arcPath = pct>=1 ? 'M 44 6 A 38 38 0 1 1 43.99 6' : 'M 44 6 A 38 38 0 '+(pct>0.5?1:0)+' 1 '+x2.toFixed(2)+' '+y2.toFixed(2);
+        var hasDed = !!(todayRec && (todayRec.deductionHours > 0 || todayRec.deductionReason));
+        var canQuickAdd = isAdmin || (typeof canAdd === 'function' && canAdd('rental'));
         html +=
-        '<div class="rental-card" data-rid="'+escapeHtml(rid)+'" data-recorded="'+(todayRec?'1':'0')+'" data-company="'+escapeHtml(r.company||'')+'" data-search="'+escapeHtml([eqLabel,r.company||'',drv?drv.name:'',eq?eq.name||'':'',eq?eq.projectSite||'':''].join(' ').toLowerCase())+'" style="background:white;border-radius:13px;border:1px solid #e2e8f0;margin-bottom:5px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05)">'+
-        '<div style="background:linear-gradient(135deg,#0284c7,#075985);padding:7px 10px;color:white;display:flex;justify-content:space-between;align-items:center;gap:5px">'+
-        '<div style="min-width:0;flex:1;overflow:hidden">'+
-        '<div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+escapeHtml(eqLabel)+'"><span class="c-ico">🚧</span> '+escapeHtml(eqLabel)+'</div>'+
-        '<div style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(r.company?'<span style="opacity:.8">🏢 '+escapeHtml(r.company)+(drv?' · ':'')+'</span>':'' )+(drv?'<span style="font-weight:800">👨‍✈️ '+escapeHtml(drv.name)+'</span>':'')+'</div></div>'+
-        (isAdmin?'<div style="display:flex;gap:3px;flex-shrink:0">'+
-        '<button data-action="edit-rental" data-id="'+rid+'" style="background:rgba(255,255,255,.2);color:white;border:none;border-radius:6px;padding:3px 7px;cursor:pointer;font-size:12px">✏️</button>'+
-        '<button data-action="del-rental"  data-id="'+rid+'" style="background:rgba(255,0,0,.3);color:white;border:none;border-radius:6px;padding:3px 7px;cursor:pointer;font-size:12px">🗑️</button></div>':'')+
-        '</div>'+
-        '<div style="padding:8px 9px;display:flex;gap:7px;align-items:center">'+
-        '<div style="position:relative;flex-shrink:0;width:55px;height:55px">'+
-        '<svg viewBox="0 0 88 88" style="width:55px;height:55px">'+
-        '<circle cx="44" cy="44" r="38" fill="none" stroke="#f1f5f9" stroke-width="9"/>'+
-        (pct>0?'<path d="'+arcPath+'" fill="none" stroke="'+color+'" stroke-linecap="round" stroke-width="9" transform="scale(-1,1) translate(-88,0)"/>':'')+
-        '</svg>'+
-        '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;line-height:1.1">'+
-        '<div style="font-size:15.5px;font-weight:800;color:'+color+'">'+daysCount+'</div>'+
-        '<div style="font-size:8px;color:var(--gray)">يوم/'+cycleDayCount+'</div></div></div>'+
-        '<div style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:0">'+
-        '<div style="background:'+(todayRec?'#d1fae5':'#fef9c3')+';border-radius:8px;padding:6.5px;text-align:center;font-size:12px;font-weight:600;color:'+todayStatusColor+'">'+todayStatus+'</div>'+
-        '<input type="text" value="'+(todayRec?escapeHtml(todayRec.notes||'').replace(/"/g,'&quot;'):'')+'" placeholder="'+(todayRec?'📝 ملاحظة...':'📝 سجّل الحضور أولاً')+'"'+(todayRec?'':' disabled')+' onblur="saveRentalInlineNotes(\''+rid+'\',\''+todayStr+'\',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()" style="width:100%;box-sizing:border-box;background:'+(todayRec?'var(--light)':'#f1f5f9')+';border-radius:8px;padding:6.5px;text-align:center;font-size:12px;font-weight:600;color:var(--gray);border:1px solid transparent;font-family:inherit" onfocus="this.style.borderColor=\'#bae6fd\'">'+
-        '</div>'+
-        '</div>'+
-        '<div style="margin:0 9px 5px;background:'+(todayRec?'#f0fdf4':'#fef3c7')+';border:1px solid '+(todayRec?'#bbf7d0':'#fde68a')+';border-radius:8px;padding:5px">'+
-        '<div style="font-size:9px;color:'+todayStatusColor+';margin-bottom:3px;font-weight:600">⚡ '+(todayRec?'تعديل اليوم':'تسجيل اليوم')+'</div>'+
-        '<div style="display:flex;gap:3px;align-items:center">'+
-        '<input type="time" id="quick-in-'+rid+'" value="'+(todayRec?todayRec.inTime||'':RENTAL_DAY_START)+'" style="flex:1;padding:3px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:11px;min-width:0">'+
-        '<span style="color:var(--gray);font-size:9.5px">→</span>'+
-        '<input type="time" id="quick-out-'+rid+'" value="'+(todayRec?todayRec.outTime||'':rentalDefaultOutTime(rentalStdHoursForRental(r)))+'" style="flex:1;padding:3px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:11px;min-width:0">'+
-        '<button data-action="quick-save" data-id="'+rid+'" data-today="'+todayStr+'" data-existing="'+(todayRec?todayRec.id:'')+'" style="background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:6px;padding:3px 8px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer">✅</button>'+
-        '</div>'+
-        '<div style="display:flex;align-items:center;gap:4px;margin-top:3px">'+
-        '<input type="checkbox" id="quick-brk-'+rid+'" '+(todayRec&&todayRec.breakWorked?'checked':'')+' style="width:13px;height:13px">'+
-        '<label for="quick-brk-'+rid+'" style="font-size:10px;color:'+todayStatusColor+'">☕ راحة (إضافي)</label>'+
-        '</div>'+
-        '<div style="display:flex;align-items:center;gap:4px;margin-top:4px">'+
-        '<label for="quick-ded-'+rid+'" style="font-size:10px;color:#b91c1c;font-weight:700;white-space:nowrap">⛔ خصم</label>'+
-        '<input type="number" id="quick-ded-'+rid+'" min="0" step="0.25" value="'+(todayRec&&todayRec.deductionHours?todayRec.deductionHours:'')+'" placeholder="ساعات" style="width:62px;padding:3px;border:1px solid #fca5a5;border-radius:6px;font-family:inherit;font-size:11px;text-align:center">'+
-        '<input type="text" id="quick-dedr-'+rid+'" value="'+(todayRec&&todayRec.deductionReason?escapeHtml(todayRec.deductionReason).replace(/"/g,'&quot;'):'')+'" placeholder="السبب" style="flex:1;min-width:0;padding:3px;border:1px solid #fca5a5;border-radius:6px;font-family:inherit;font-size:11px">'+
-        '</div></div>'+
-        (isAdmin?
-        '<div style="padding:0 9px 7px;display:flex;gap:4px">'+
-        '<button data-action="add-daily" data-id="'+rid+'" style="flex:1;padding:5px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:7px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer">➕ يوم</button>'+
-        '<button data-action="show-report" data-id="'+rid+'" style="flex:1;padding:5px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:7px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer">📋 تقرير</button>'+
-        '<button data-action="wa-driver" data-id="'+rid+'" style="padding:5px 9px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:7px;font-family:inherit;font-size:14px;cursor:pointer">📲</button>'+
-        '</div>':
-        '<div style="padding:0 9px 7px;display:flex;gap:4px">'+
-        '<button data-action="show-report" data-id="'+rid+'" style="flex:1;padding:5px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:7px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer">📋 التقرير</button>'+
-        '<button data-action="wa-driver" data-id="'+rid+'" style="padding:5px 9px;background:linear-gradient(135deg,#0284c7,#075985);color:white;border:none;border-radius:7px;font-family:inherit;font-size:14px;cursor:pointer">📲</button>'+
-        '</div>')+
+        '<div class="rental-card ems-rcard'+(todayRec?' is-done':' is-pend')+'" data-rid="'+escapeHtml(rid)+'" data-recorded="'+(todayRec?'1':'0')+'" data-days="'+daysCount+'" data-code="'+escapeHtml(eqLabel)+'" data-company="'+escapeHtml(r.company||'')+'" data-search="'+escapeHtml([eqLabel,r.company||'',drv?drv.name:'',eq?eq.name||'':'',eq?eq.projectSite||'':''].join(' ').toLowerCase())+'">'+
+          // Zone A: Clean Header
+          '<div class="ems-rcard-head">'+
+            '<div class="ems-rcard-titlewrap">'+
+              '<div class="ems-rcard-title" title="'+escapeHtml(eqLabel)+'">'+
+                '<span class="ems-rcard-ico">🚧</span>'+
+                '<span class="ems-rcard-name">'+escapeHtml(eqLabel)+'</span>'+
+              '</div>'+
+              '<div class="ems-rcard-chips">'+
+                '<span class="ems-rcard-status '+(todayRec?'ok':'wait')+'">'+(todayRec?'● مسجّل اليوم':'● لم يسجّل اليوم')+'</span>'+
+                (r.company?'<span class="ems-rcard-chip">🏢 '+escapeHtml(r.company)+'</span>':'')+
+                (drv?'<span class="ems-rcard-chip">👷 '+escapeHtml(drv.name)+'</span>':'')+
+              '</div>'+
+            '</div>'+
+            (isAdmin?
+              '<div class="ems-rcard-head-acts">'+
+                '<button type="button" data-action="edit-rental" data-id="'+rid+'" title="تعديل العقد">✏️</button>'+
+                '<button type="button" class="danger" data-action="del-rental" data-id="'+rid+'" title="حذف العقد">🗑️</button>'+
+              '</div>':'')+
+          '</div>'+
+
+          // Zone B: Progress Ring + 3 Mini Metric Tiles + Inline Note
+          '<div class="ems-rcard-stats">'+
+            '<div class="ems-rcard-ring">'+
+              '<svg viewBox="0 0 88 88">'+
+                '<circle cx="44" cy="44" r="38" fill="none" class="ems-ring-track" stroke-width="8"/>'+
+                (pct>0?'<path d="'+arcPath+'" fill="none" stroke="'+color+'" stroke-linecap="round" stroke-width="8" transform="scale(-1,1) translate(-88,0)"/>':'')+
+              '</svg>'+
+              '<div class="ems-rcard-ring-txt">'+
+                '<strong style="color:'+color+'">'+daysCount+'</strong>'+
+                '<span>/'+cycleDayCount+' ي</span>'+
+              '</div>'+
+            '</div>'+
+            '<div class="ems-rcard-metrics">'+
+              '<div class="ems-rmet"><span class="v">'+(Math.round(sumBasic*10)/10)+'</span><span class="l">أساسي (س)</span></div>'+
+              '<div class="ems-rmet"><span class="v">'+(Math.round(sumBreak*10)/10)+'</span><span class="l">راحة (س)</span></div>'+
+              '<div class="ems-rmet is-extra"><span class="v">'+(Math.round(sumExtra*10)/10)+'</span><span class="l">إضافي (س)</span></div>'+
+            '</div>'+
+          '</div>'+
+
+          '<div class="ems-rcard-notewrap">'+
+            '<input type="text" class="ems-rcard-note" value="'+(todayRec?escapeHtml(todayRec.notes||'').replace(/"/g,'&quot;'):'')+'" placeholder="'+(todayRec?'📝 أضف ملاحظة لليوم (يُحفظ تلقائيًا)...':'📝 ملاحظة اليوم — تُفعَّل بعد تسجيل الحضور')+'"'+(todayRec?'':' disabled')+' onblur="saveRentalInlineNotes(\''+rid+'\',\''+todayStr+'\',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()">'+
+          '</div>'+
+
+          // Zone C: Sleek Organized Quick-Entry Panel (respects canAdd('rental')!)
+          (canQuickAdd ?
+          '<div class="ems-rcard-quick">'+
+            '<div class="ems-rcard-quick-top">'+
+              '<span class="ems-rcard-quick-lbl">⚡ '+(todayRec?'تعديل تسجيل اليوم':'تسجيل سريع لليوم')+'</span>'+
+              '<div class="ems-rcard-shifts">'+
+                '<button type="button" onclick="window.emsQuickCardShift(\''+rid+'\',\'07:00\',\'15:00\')">8س</button>'+
+                '<button type="button" onclick="window.emsQuickCardShift(\''+rid+'\',\'07:00\',\'16:00\')">9س</button>'+
+                '<button type="button" onclick="window.emsQuickCardShift(\''+rid+'\',\'07:00\',\'17:00\')">10س</button>'+
+                '<button type="button" onclick="window.emsQuickCardShift(\''+rid+'\',\'07:00\',\'19:00\')">12س</button>'+
+              '</div>'+
+            '</div>'+
+            '<div class="ems-rcard-times">'+
+              '<label class="ems-rtime"><span>🟢 حضور</span><input type="time" id="quick-in-'+rid+'" value="'+(todayRec?todayRec.inTime||'':RENTAL_DAY_START)+'"></label>'+
+              '<label class="ems-rtime"><span>🔴 انصراف</span><input type="time" id="quick-out-'+rid+'" value="'+(todayRec?todayRec.outTime||'':rentalDefaultOutTime(rentalStdHoursForRental(r)))+'"></label>'+
+            '</div>'+
+            '<div class="ems-rcard-opts">'+
+              '<label class="ems-rbrk" for="quick-brk-'+rid+'"><input type="checkbox" id="quick-brk-'+rid+'" '+(todayRec&&todayRec.breakWorked?'checked':'')+'><span>☕ عمل ساعة الراحة (إضافي)</span></label>'+
+              '<button type="button" class="ems-rded-toggle'+(hasDed?' has-ded':'')+'" onclick="window.emsToggleCardDed(\''+rid+'\')">⛔ خصم'+(hasDed?' ('+(todayRec.deductionHours||0)+'س)':'')+'</button>'+
+            '</div>'+
+            '<div id="ems-rded-box-'+rid+'" class="ems-rded-box" style="display:'+(hasDed?'grid':'none')+'">'+
+              '<input type="number" id="quick-ded-'+rid+'" min="0" step="0.25" value="'+(todayRec&&todayRec.deductionHours?todayRec.deductionHours:'')+'" placeholder="ساعات الخصم">'+
+              '<input type="text" id="quick-dedr-'+rid+'" value="'+(todayRec&&todayRec.deductionReason?escapeHtml(todayRec.deductionReason).replace(/"/g,'&quot;'):'')+'" placeholder="سبب الخصم (إجباري عند وجود خصم)">'+
+            '</div>'+
+            '<button type="button" class="ems-rcard-save'+(todayRec?' is-update':'')+'" data-action="quick-save" data-id="'+rid+'" data-today="'+todayStr+'" data-existing="'+(todayRec?todayRec.id:'')+'">'+(todayRec?'↻ تحديث تسجيل اليوم':'✓ حفظ تسجيل اليوم')+'</button>'+
+          '</div>' : '')+
+
+          // Zone D: Clean Footer Actions
+          '<div class="ems-rcard-foot">'+
+            (isAdmin?'<button type="button" data-action="add-daily" data-id="'+rid+'">📅 يوم آخر</button>':'')+
+            '<button type="button" data-action="show-report" data-id="'+rid+'">📄 التقرير</button>'+
+            '<button type="button" data-action="wa-driver" data-id="'+rid+'">📱 واتساب</button>'+
+          '</div>'+
         '</div>';
     });
     c.innerHTML = html;
@@ -37718,6 +38203,92 @@ document.addEventListener('DOMContentLoaded', function() {
   document.addEventListener('DOMContentLoaded', function() {
     setTimeout(window.emsRentalSyncUi, 1200);
   });
+})();
+</script>
+
+
+
+<script id="ems-rental-cards-v2-js">
+(function() {
+  'use strict';
+  var rvMode = 'cards';
+  try { rvMode = localStorage.getItem('ems_rental_view_mode') || 'cards'; } catch (e) {}
+
+  window.emsQuickCardShift = function(rid, inT, outT) {
+    var i = document.getElementById('quick-in-' + rid);
+    var o = document.getElementById('quick-out-' + rid);
+    if (i) i.value = inT;
+    if (o) o.value = outT;
+  };
+
+  window.emsToggleCardDed = function(rid) {
+    var box = document.getElementById('ems-rded-box-' + rid);
+    if (!box) return;
+    box.style.display = box.style.display === 'none' ? 'grid' : 'none';
+  };
+
+  window.emsRentalSetViewMode = function(mode) {
+    rvMode = mode === 'table' ? 'table' : 'cards';
+    try { localStorage.setItem('ems_rental_view_mode', rvMode); } catch (e) {}
+    var list = document.getElementById('rental-equipment-list');
+    if (list) list.classList.toggle('ems-rv-table', rvMode === 'table');
+    var bc = document.getElementById('ems-rv-cards-btn');
+    var bt = document.getElementById('ems-rv-table-btn');
+    if (bc) bc.classList.toggle('active', rvMode === 'cards');
+    if (bt) bt.classList.toggle('active', rvMode === 'table');
+  };
+
+  // Re-order visible cards cleanly in DOM without touching underlying data/calculations!
+  var origApply = window.emsRentalApplyFilters;
+  window.emsRentalApplyFilters = function() {
+    if (typeof origApply === 'function') origApply();
+    var list = document.getElementById('rental-equipment-list');
+    if (!list) return;
+    list.classList.toggle('ems-rv-table', rvMode === 'table');
+    var sortVal = (document.getElementById('ems-rental-sort-select') || {}).value || 'default';
+    if (sortVal !== 'default') {
+      var cards = Array.prototype.slice.call(list.querySelectorAll('.rental-card[data-rid]'));
+      cards.sort(function(a, b) {
+        if (sortVal === 'unrecorded') return (a.getAttribute('data-recorded') === '1' ? 1 : 0) - (b.getAttribute('data-recorded') === '1' ? 1 : 0);
+        if (sortVal === 'days_desc') return (Number(b.getAttribute('data-days')) || 0) - (Number(a.getAttribute('data-days')) || 0);
+        if (sortVal === 'company') return (a.getAttribute('data-company') || '').localeCompare(b.getAttribute('data-company') || '', 'ar');
+        if (sortVal === 'code') return (a.getAttribute('data-code') || '').localeCompare(b.getAttribute('data-code') || '', 'ar', { numeric: true });
+        return 0;
+      });
+      cards.forEach(function(c) { list.appendChild(c); });
+    }
+    var bc = document.getElementById('ems-rv-cards-btn');
+    var bt = document.getElementById('ems-rv-table-btn');
+    if (bc) bc.classList.toggle('active', rvMode === 'cards');
+    if (bt) bt.classList.toggle('active', rvMode === 'table');
+  };
+
+  // Prefill ONLY unrecorded today inputs from each contract's own latest recorded day — NEVER auto-saves!
+  window.emsRentalPrefillFromLast = function() {
+    var rentals = [], daily = [];
+    try { rentals = Array.isArray(rentalData) ? rentalData : []; daily = Array.isArray(rentalDailyData) ? rentalDailyData : []; } catch (e) {}
+    var todayStr = '';
+    try { todayStr = typeof businessDateStr === 'function' ? businessDateStr(new Date()) : ''; } catch (e) {}
+    var filled = 0;
+    rentals.forEach(function(r) {
+      var hasToday = daily.some(function(d) { return d.equipmentId === r.id && d.date === todayStr; });
+      if (hasToday) return;
+      var prev = daily.filter(function(d) { return d.equipmentId === r.id && d.date && (!todayStr || d.date < todayStr); })
+                      .sort(function(a, b) { return (b.date || '').localeCompare(a.date || ''); })[0];
+      if (!prev) return;
+      var i = document.getElementById('quick-in-' + r.id);
+      var o = document.getElementById('quick-out-' + r.id);
+      var br = document.getElementById('quick-brk-' + r.id);
+      if (i && prev.inTime) { i.value = prev.inTime; filled++; }
+      if (o && prev.outTime) o.value = prev.outTime;
+      if (br) br.checked = !!prev.breakWorked;
+    });
+    if (typeof showToast === 'function') {
+      showToast(filled > 0
+        ? ('تمت تعبئة أوقات ' + filled + ' معدة من آخر يوم عمل — راجعها واضغط حفظ')
+        : 'لا توجد معدات غير مسجّلة لها سجل سابق للتعبئة', filled > 0 ? 'success' : 'info');
+    }
+  };
 })();
 </script>
 
