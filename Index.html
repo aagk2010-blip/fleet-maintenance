@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v23 (2027-01-02 DELETE-PROJECT) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v24 (2027-01-02 PROJECT-SAVE-FIX) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>EMS — PRO v23</title>
+<title>EMS — PRO v24</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -578,7 +578,7 @@ window.APP_DEPLOYMENT = {
                 return f.apply(this, a);
             };
         });
-        if (window.indexedDB) { var open = indexedDB.open.bind(indexedDB); indexedDB.open = function (n, v) { return open(n + '_' + PID, v); }; }
+        if (window.indexedDB) { var open = indexedDB.open.bind(indexedDB); indexedDB.open = function (n, v) { return open(n === 'OfflineOperations' ? n + '_' + PID : n, v); }; }
     }
 
     var passed = false;
@@ -755,6 +755,7 @@ window.APP_DEPLOYMENT = {
             var u = typeof APP_USERS !== 'undefined' && typeof fbDb !== 'undefined' && fbDb && APP_USERS.filter(function (x) { return x.id === hand.user; })[0];
             if (++tries > 60) clearInterval(timer);
             if (!u || !u.active) return;
+            if (u.firebaseUid && firebase.auth && !firebase.auth().currentUser && tries < 33) return;
             clearInterval(timer);
             currentUid = u.id; currentUserRole = u.role === 'admin' ? 'admin' : 'custom';
             currentUserPlan = u.role === 'admin' ? 'premium' : 'basic'; currentUserStatus = 'active';
