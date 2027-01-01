@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v25 (2027-01-02 PROJECT-CLEAN-COPY) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v26 (2027-01-02 PROJECT-MANAGE) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>EMS — PRO v25</title>
+<title>EMS — PRO v26</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -612,8 +612,10 @@ window.APP_DEPLOYMENT = {
         return o;
     }
     var BTN = 'display:block;width:100%;margin:8px 0;padding:12px;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;';
+    var home = function () { return choose(false); };
     async function choose(auto) {
         var reg;
+        home = function () { return choose(false); };
         try { reg = await load(); }
         catch (e) {
             var saved = JSON.parse(localStorage.getItem('hah_allowed_' + currentUser.id) || 'null');
@@ -637,7 +639,11 @@ window.APP_DEPLOYMENT = {
             if (t.dataset.act === 'out') return location.reload();
             if (t.dataset.act === 'perm') return perms(reg);
             if (t.dataset.act === 'del') return removeList(reg);
-            if (t.dataset.act === 'add') {
+            if (t.dataset.act === 'add') return addProject(reg);
+        };
+    }
+    async function addProject(reg) {
+        if (!isAdmin()) return;
                 var name = (prompt('اسم المشروع الجديد:') || '').trim();
                 if (!name) return;
                 if (Object.keys(reg.list).some(function (i) { return reg.list[i].name === name; })) return showToast('الاسم موجود بالفعل', true);
@@ -654,18 +660,51 @@ window.APP_DEPLOYMENT = {
                     await rawRef('projectRegistry/list/' + id).set({ name: name, createdAt: new Date().toISOString(), cleaned: true });
                     showToast('✅ تم إضافة المشروع');
                 } catch (e) { alert('تعذّر إنشاء المشروع. أضف المسارين projects و projectRegistry في قواعد Firebase.\n' + e.message); }
-                choose(false);
-            }
+        home();
+    }
+    // شاشة إدارة المشاريع (من الضبط)
+    async function manage() {
+        if (!isAdmin() || !rawRef) return;
+        var reg;
+        try { reg = await load(); } catch (e) { return showToast('⚠️ تعذّر تحميل المشاريع', true); }
+        home = manage;
+        var o = box('<h3 style="margin:0 0 8px">📁 إدارة المشاريع</h3>' + Object.keys(reg.list).map(function (i) {
+                return '<div style="display:flex;gap:6px;align-items:center;border:1px solid #e2e8f0;border-radius:10px;padding:8px;margin:6px 0">' +
+                    '<b style="flex:1">' + esc(reg.list[i].name) + (i === PID ? ' <small style="color:#16a34a">(مفتوح)</small>' : '') + '</b>' +
+                    '<button data-ren="' + esc(i) + '" style="border:0;border-radius:8px;padding:8px;cursor:pointer">✏️ تعديل الاسم</button>' +
+                    (i === PID ? '' : '<button data-go="' + esc(i) + '" style="border:0;border-radius:8px;padding:8px;cursor:pointer">📂 فتح</button>') + '</div>';
+            }).join('') +
+            '<button data-act="add" style="' + BTN + 'background:#16a34a;color:#fff">➕ إنشاء مشروع جديد</button>' +
+            '<button data-act="perm" style="' + BTN + 'background:#1d4ed8;color:#fff">👥 مشروع كل مستخدم</button>' +
+            '<button data-act="del" style="' + BTN + 'background:#dc2626;color:#fff">🗑️ حذف مشروع</button>' +
+            '<button data-act="close" style="' + BTN + 'background:#e2e8f0">إغلاق</button>');
+        o.onclick = async function (ev) {
+            var t = ev.target, d = t.dataset;
+            if (d.go) return go(d.go);
+            if (d.act === 'close') return o.remove();
+            if (d.act === 'add') return addProject(reg);
+            if (d.act === 'perm') return perms(reg);
+            if (d.act === 'del') return removeList(reg);
+            if (!d.ren) return;
+            var id = d.ren, name = (prompt('اسم المشروع:', reg.list[id].name) || '').trim();
+            if (!name || name === reg.list[id].name) return;
+            if (Object.keys(reg.list).some(function (i) { return i !== id && reg.list[i].name === name; })) return showToast('الاسم موجود بالفعل', true);
+            try {
+                await rawRef('projectRegistry/list/' + id + '/name').set(name);
+                var b = document.getElementById('hah-switch'); if (b && id === PID) b.textContent = '📁 ' + name;
+                showToast('✅ تم تعديل الاسم');
+            } catch (e) { alert('تعذّر تعديل الاسم: ' + e.message); }
+            manage();
         };
     }
     function removeList(reg) {
         var ids = Object.keys(reg.list).filter(function (i) { return i !== 'main'; });
         var o = box('<h3 style="margin:0 0 8px">🗑️ حذف مشروع</h3>' +
-            '<p style="font-size:12px">لا يمكن حذف «المشروع الحالي» ولا المشروع المفتوح الآن.</p>' +
+            '<p style="font-size:12px">لا يمكن حذف المشروع الأساسي (بياناتك الأصلية) ولا المشروع المفتوح الآن.</p>' +
             ids.map(function (i) { return '<button data-del="' + esc(i) + '"' + (i === PID ? ' disabled' : '') + ' style="' + BTN + 'background:#fee2e2;opacity:' + (i === PID ? '.5' : '1') + '">' + esc(reg.list[i].name) + '</button>'; }).join('') +
             (ids.length ? '' : '<p>لا توجد مشاريع يمكن حذفها.</p>') + '<button data-act="back" style="' + BTN + 'background:#e2e8f0">رجوع</button>');
         o.onclick = async function (ev) {
-            if (ev.target.dataset.act === 'back') return choose(false);
+            if (ev.target.dataset.act === 'back') return home();
             var id = ev.target.dataset.del;
             if (!id || id === 'main' || id === PID || !isAdmin()) return;
             var name = reg.list[id].name;
@@ -686,7 +725,7 @@ window.APP_DEPLOYMENT = {
                 await rawRef().update(up);
                 showToast('✅ تم حذف المشروع');
             } catch (e) { alert('تعذّر حذف المشروع: ' + e.message); }
-            choose(false);
+            home();
         };
     }
     function perms(reg) {
@@ -698,7 +737,7 @@ window.APP_DEPLOYMENT = {
         }).join('') + '<button data-act="save" style="' + BTN + 'background:#16a34a;color:#fff">💾 حفظ</button><button data-act="back" style="' + BTN + 'background:#e2e8f0">رجوع</button>');
         o.onclick = async function (ev) {
             var act = ev.target.dataset.act;
-            if (act === 'back') return choose(false);
+            if (act === 'back') return home();
             if (act !== 'save') return;
             var up = {};
             o.querySelectorAll('fieldset').forEach(function (f) {
@@ -706,7 +745,7 @@ window.APP_DEPLOYMENT = {
                 f.querySelectorAll('input:checked').forEach(function (c) { v[c.value] = true; });
                 up[f.dataset.u] = v;
             });
-            try { await rawRef('projectRegistry/access').update(up); showToast('✅ تم الحفظ'); choose(false); }
+            try { await rawRef('projectRegistry/access').update(up); showToast('✅ تم الحفظ'); home(); }
             catch (e) { alert('تعذّر الحفظ: ' + e.message); }
         };
     }
@@ -738,6 +777,7 @@ window.APP_DEPLOYMENT = {
         load().then(function (r) { if (r.list[PID]) b.textContent = '📁 ' + r.list[PID].name; }).catch(function () {});
     }
     window.HAHProjects = {
+        manage: manage,
         userField: function (user, isNew) {
             var btn = document.getElementById('uem-save');
             if (!btn || !rawRef || !isAdmin()) return;
@@ -8831,6 +8871,7 @@ html[data-theme="dark"] .ems-istatus.ok  { color: #6ee7b7; }
   <!-- تبويبات لوحة المدير -->
   <div style="display:flex;gap:6px;padding:12px 14px 0;background:white;border-bottom:1px solid #e2e8f0;position:sticky;top:56px;z-index:9;overflow-x:auto">
     <button id="atab-users-btn" onclick="switchAdminTab('users')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">👥 المستخدمون</button>
+      <button type="button" onclick="window.HAHProjects && HAHProjects.manage()" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#dbeafe;color:#1e3a8a;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">📁 المشاريع</button>
     <button id="atab-identity-btn" onclick="switchAdminTab('identity')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">🏢 هوية الشركة</button>
     <button id="atab-fuel-btn" onclick="switchAdminTab('fuel')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">⛽ أسعار الوقود</button>
     <button id="atab-workday-btn" onclick="switchAdminTab('workday')" style="padding:8px 16px;border-radius:20px 20px 0 0;border:none;background:#f1f5f9;color:#64748b;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;flex-shrink:0">🕖 مواعيد العمل</button>
