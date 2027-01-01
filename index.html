@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v22 (2027-01-02 USER-PROJECT) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v25 (2027-01-02 PROJECT-CLEAN-COPY) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>EMS — PRO v22</title>
+<title>EMS — PRO v25</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -578,7 +578,7 @@ window.APP_DEPLOYMENT = {
                 return f.apply(this, a);
             };
         });
-        if (window.indexedDB) { var open = indexedDB.open.bind(indexedDB); indexedDB.open = function (n, v) { return open(n + '_' + PID, v); }; }
+        if (window.indexedDB) { var open = indexedDB.open.bind(indexedDB); indexedDB.open = function (n, v) { return open(n === 'OfflineOperations' ? n + '_' + PID : n, v); }; }
     }
 
     var passed = false;
@@ -628,6 +628,7 @@ window.APP_DEPLOYMENT = {
         var o = box('<h3 style="margin:0 0 8px">📁 اختر المشروع</h3>' + (ids.length ? '' : '<p>لا يوجد مشروع مسموح لك. تواصل مع المدير.</p>') +
             ids.map(function (i) { return '<button data-go="' + esc(i) + '" style="' + BTN + 'background:' + (i === PID ? '#bfdbfe' : '#e2e8f0') + '">' + esc(reg.list[i].name) + '</button>'; }).join('') +
             (isAdmin() ? '<button data-act="add" style="' + BTN + 'background:#16a34a;color:#fff">➕ إضافة مشروع جديد</button>' +
+                         '<button data-act="del" style="' + BTN + 'background:#dc2626;color:#fff">🗑️ حذف مشروع</button>' +
                          '<button data-act="perm" style="' + BTN + 'background:#1d4ed8;color:#fff">👥 صلاحيات المستخدمين</button>' : '') +
             '<button data-act="out" style="' + BTN + 'background:#fee2e2">خروج</button>');
         o.onclick = async function (ev) {
@@ -635,6 +636,7 @@ window.APP_DEPLOYMENT = {
             if (t.dataset.go) return go(t.dataset.go);
             if (t.dataset.act === 'out') return location.reload();
             if (t.dataset.act === 'perm') return perms(reg);
+            if (t.dataset.act === 'del') return removeList(reg);
             if (t.dataset.act === 'add') {
                 var name = (prompt('اسم المشروع الجديد:') || '').trim();
                 if (!name) return;
@@ -643,12 +645,48 @@ window.APP_DEPLOYMENT = {
                 try {
                     // نسخ الإعدادات العامة (هوية الشركة، الأسعار…) للمشروع الجديد، بدون أي بيانات تشغيل
                     var s = (await rawRef('appSettings').once('value')).val();
-                    if (s) { delete s.lastBackup; delete s.lastReportDate; await rawRef('projects/' + id + '/data/appSettings').set(s); }
-                    await rawRef('projectRegistry/list/' + id).set({ name: name, createdAt: new Date().toISOString() });
+                    if (s) {
+                        var keep = {};
+                        ['companyIdentity', 'reportFooter', 'fuelPrices', 'hrSettings', 'rentalWorkDay', 'dataRetention', 'viewerSections', 'loginMode', 'notifSettings', 'geminiApiKey']
+                            .forEach(function (k) { if (s[k] != null) keep[k] = s[k]; });
+                        await rawRef('projects/' + id + '/data/appSettings').set(keep);
+                    }
+                    await rawRef('projectRegistry/list/' + id).set({ name: name, createdAt: new Date().toISOString(), cleaned: true });
                     showToast('✅ تم إضافة المشروع');
                 } catch (e) { alert('تعذّر إنشاء المشروع. أضف المسارين projects و projectRegistry في قواعد Firebase.\n' + e.message); }
                 choose(false);
             }
+        };
+    }
+    function removeList(reg) {
+        var ids = Object.keys(reg.list).filter(function (i) { return i !== 'main'; });
+        var o = box('<h3 style="margin:0 0 8px">🗑️ حذف مشروع</h3>' +
+            '<p style="font-size:12px">لا يمكن حذف «المشروع الحالي» ولا المشروع المفتوح الآن.</p>' +
+            ids.map(function (i) { return '<button data-del="' + esc(i) + '"' + (i === PID ? ' disabled' : '') + ' style="' + BTN + 'background:#fee2e2;opacity:' + (i === PID ? '.5' : '1') + '">' + esc(reg.list[i].name) + '</button>'; }).join('') +
+            (ids.length ? '' : '<p>لا توجد مشاريع يمكن حذفها.</p>') + '<button data-act="back" style="' + BTN + 'background:#e2e8f0">رجوع</button>');
+        o.onclick = async function (ev) {
+            if (ev.target.dataset.act === 'back') return choose(false);
+            var id = ev.target.dataset.del;
+            if (!id || id === 'main' || id === PID || !isAdmin()) return;
+            var name = reg.list[id].name;
+            var typed = prompt('⚠️ سيتم حذف كل بيانات المشروع «' + name + '» نهائياً.\nسيتم تنزيل نسخة احتياطية أولاً.\nاكتب اسم المشروع للتأكيد:');
+            if (typed === null) return;
+            if (typed.trim() !== name) return showToast('تم الإلغاء — الاسم غير مطابق', true);
+            try {
+                var data = (await rawRef('projects/' + id + '/data').once('value')).val() || {};
+                var a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), app: 'HACPMV', project: name, data: data })], { type: 'application/json' }));
+                a.download = 'project_backup_' + name.replace(/[\\\/:*?"<>|]/g, '_') + '.json';
+                document.body.appendChild(a); a.click(); a.remove();
+                if (!confirm('تأكد أن ملف النسخة الاحتياطية تم تنزيله.\nهل تريد حذف «' + name + '» الآن؟')) return;
+                var up = {};
+                up['projects/' + id] = null;
+                up['projectRegistry/list/' + id] = null;
+                Object.keys(reg.access).forEach(function (u) { if (reg.access[u][id]) up['projectRegistry/access/' + u + '/' + id] = null; });
+                await rawRef().update(up);
+                showToast('✅ تم حذف المشروع');
+            } catch (e) { alert('تعذّر حذف المشروع: ' + e.message); }
+            choose(false);
         };
     }
     function perms(reg) {
@@ -672,7 +710,24 @@ window.APP_DEPLOYMENT = {
             catch (e) { alert('تعذّر الحفظ: ' + e.message); }
         };
     }
+    async function cleanCopied() {
+        if (PID === 'main' || !isAdmin()) return;
+        try {
+            var flag = rawRef('projectRegistry/list/' + PID);
+            var info = (await flag.once('value')).val();
+            if (!info || info.cleaned) return;
+            var base = 'projects/' + PID + '/data/appSettings/';
+            var checks = ['pmOrders', 'filterGroups'];
+            for (var i = 0; i < checks.length; i++) {
+                var mine = (await rawRef(base + checks[i]).once('value')).val();
+                var main = (await rawRef('appSettings/' + checks[i]).once('value')).val();
+                if (mine != null && JSON.stringify(mine) === JSON.stringify(main)) await rawRef(base + checks[i]).remove();
+            }
+            await flag.update({ cleaned: true });
+        } catch (e) { console.warn('project cleanup:', e.message); }
+    }
     function addSwitch() {
+        cleanCopied();
         var old = document.getElementById('hah-switch');
         if (!isAdmin()) { if (old) old.remove(); return; }   // التنقل بين المشاريع للمدير فقط
         if (old) return;
@@ -722,6 +777,7 @@ window.APP_DEPLOYMENT = {
             var u = typeof APP_USERS !== 'undefined' && typeof fbDb !== 'undefined' && fbDb && APP_USERS.filter(function (x) { return x.id === hand.user; })[0];
             if (++tries > 60) clearInterval(timer);
             if (!u || !u.active) return;
+            if (u.firebaseUid && firebase.auth && !firebase.auth().currentUser && tries < 33) return;
             clearInterval(timer);
             currentUid = u.id; currentUserRole = u.role === 'admin' ? 'admin' : 'custom';
             currentUserPlan = u.role === 'admin' ? 'premium' : 'basic'; currentUserStatus = 'active';
