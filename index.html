@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v21 (2027-01-02 SITES-INVENTORY-PRO + MULTI-PROJECT) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v22 (2027-01-02 USER-PROJECT) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>EMS — PRO v21</title>
+<title>EMS — PRO v22</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -594,7 +594,7 @@ window.APP_DEPLOYMENT = {
         var ids = Object.keys(reg.list);
         if (isAdmin()) return ids;
         var a = reg.access[currentUser.id];           // مستخدم بدون تحديد = المشروع الحالي فقط
-        return a ? ids.filter(function (i) { return a[i]; }) : ['main'];
+        return a ? ids.filter(function (i) { return a[i]; }).slice(0, 1) : ['main'];
     }
     function go(id) {
         var o = document.getElementById('hah-projects'); if (o) o.remove();
@@ -624,7 +624,7 @@ window.APP_DEPLOYMENT = {
         }
         var ids = allowed(reg);
         localStorage.setItem('hah_allowed_' + currentUser.id, JSON.stringify(ids));
-        if (auto && !isAdmin() && ids.length === 1) return go(ids[0]);
+        if (!isAdmin() && ids.length) return go(ids[0]);
         var o = box('<h3 style="margin:0 0 8px">📁 اختر المشروع</h3>' + (ids.length ? '' : '<p>لا يوجد مشروع مسموح لك. تواصل مع المدير.</p>') +
             ids.map(function (i) { return '<button data-go="' + esc(i) + '" style="' + BTN + 'background:' + (i === PID ? '#bfdbfe' : '#e2e8f0') + '">' + esc(reg.list[i].name) + '</button>'; }).join('') +
             (isAdmin() ? '<button data-act="add" style="' + BTN + 'background:#16a34a;color:#fff">➕ إضافة مشروع جديد</button>' +
@@ -653,10 +653,10 @@ window.APP_DEPLOYMENT = {
     }
     function perms(reg) {
         var users = APP_USERS.filter(function (u) { return u.role !== 'admin'; });
-        var o = box('<h3 style="margin:0 0 8px">👥 المشاريع المسموحة لكل مستخدم</h3>' + users.map(function (u) {
+        var o = box('<h3 style="margin:0 0 8px">👥 مشروع كل مستخدم</h3>' + users.map(function (u) {
             var a = reg.access[u.id] || { main: true };
             return '<fieldset data-u="' + esc(u.id) + '" style="border:1px solid #cbd5e1;border-radius:10px;margin:8px 0"><legend>' + esc(u.name || u.username) + '</legend>' +
-                Object.keys(reg.list).map(function (i) { return '<label style="display:inline-block;margin:4px 8px"><input type="checkbox" value="' + esc(i) + '"' + (a[i] ? ' checked' : '') + '> ' + esc(reg.list[i].name) + '</label>'; }).join('') + '</fieldset>';
+                Object.keys(reg.list).map(function (i) { return '<label style="display:inline-block;margin:4px 8px"><input type="radio" name="hah-' + esc(u.id) + '" value="' + esc(i) + '"' + (a[i] ? ' checked' : '') + '> ' + esc(reg.list[i].name) + '</label>'; }).join('') + '</fieldset>';
         }).join('') + '<button data-act="save" style="' + BTN + 'background:#16a34a;color:#fff">💾 حفظ</button><button data-act="back" style="' + BTN + 'background:#e2e8f0">رجوع</button>');
         o.onclick = async function (ev) {
             var act = ev.target.dataset.act;
@@ -673,7 +673,9 @@ window.APP_DEPLOYMENT = {
         };
     }
     function addSwitch() {
-        if (document.getElementById('hah-switch')) return;
+        var old = document.getElementById('hah-switch');
+        if (!isAdmin()) { if (old) old.remove(); return; }   // التنقل بين المشاريع للمدير فقط
+        if (old) return;
         var b = document.createElement('button'); b.id = 'hah-switch'; b.textContent = '📁 المشاريع';
         b.style.cssText = 'position:fixed;left:10px;bottom:76px;z-index:9000;border:0;border-radius:20px;padding:8px 14px;background:#1e3a8a;color:#fff;font:inherit;font-size:12px;cursor:pointer';
         b.onclick = function () { choose(false); };
@@ -681,6 +683,31 @@ window.APP_DEPLOYMENT = {
         load().then(function (r) { if (r.list[PID]) b.textContent = '📁 ' + r.list[PID].name; }).catch(function () {});
     }
     window.HAHProjects = {
+        userField: function (user, isNew) {
+            var btn = document.getElementById('uem-save');
+            if (!btn || !rawRef || !isAdmin()) return;
+            var d = document.createElement('div');
+            d.style.cssText = 'border-top:1px solid #f1f5f9;padding:10px 0';
+            d.innerHTML = '<div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:6px">📁 المشروع المخصص للمستخدم</div>' +
+                '<select id="uem-project" disabled style="width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:10px;font:inherit"><option value="">جاري التحميل…</option></select>' +
+                '<div style="font-size:11px;color:#94a3b8;margin-top:4px">المستخدم يدخل على هذا المشروع فقط. المدير يدخل كل المشاريع.</div>';
+            btn.parentNode.insertBefore(d, btn);
+            var sel = d.querySelector('select');
+            load().then(function (reg) {
+                var a = !isNew && reg.access[user.id];
+                var cur = a ? Object.keys(reg.list).filter(function (i) { return a[i]; })[0] || '' : 'main';
+                sel.innerHTML = '<option value="">— بدون مشروع (ممنوع الدخول) —</option>' +
+                    Object.keys(reg.list).map(function (i) { return '<option value="' + esc(i) + '">' + esc(reg.list[i].name) + '</option>'; }).join('');
+                sel.value = cur; sel.disabled = false;
+            }).catch(function () { sel.innerHTML = '<option value="">تعذّر تحميل المشاريع</option>'; });
+        },
+        saveUser: function (userId) {
+            var sel = document.getElementById('uem-project');
+            if (!sel || sel.disabled) return;      // لم تُحمَّل القائمة: لا نغيّر التخصيص الحالي
+            var v = { none: true };
+            if (sel.value) v[sel.value] = true;
+            rawRef('projectRegistry/access/' + userId).set(v).catch(function () { showToast('⚠️ تعذّر حفظ مشروع المستخدم', true); });
+        },
         gate: function () {
             if (passed) { passed = false; addSwitch(); return true; }
             if (!rawRef) return true;
@@ -10121,6 +10148,7 @@ function openEditUserModal(idx) {
         '</div></div>';
 
     document.body.appendChild(modal);
+    if (window.HAHProjects) window.HAHProjects.userField(user, isNew);
 
     document.getElementById('user-modal-close').onclick = function(){ modal.remove(); };
     modal.addEventListener('click', function(e){ if (e.target === modal) modal.remove(); });
@@ -10327,7 +10355,8 @@ function openEditUserModal(idx) {
                         currentUser.sites = sites;
                         currentUser.name = name;
                     }
-                    modal.remove();
+                    if (window.HAHProjects) window.HAHProjects.saveUser(savedId);
+                modal.remove();
                     renderUsersList();
                     showToast(isNew ? '✅ تم إضافة المستخدم' : '✅ تم تحديث البيانات');
                 }).catch(function() { /* رسالة الخطأ ظهرت من saveAppUsers، والنافذة تبقى مفتوحة */ });
