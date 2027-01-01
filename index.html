@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ✅ EMS UPDATED BUILD: v20 (2027-01-01 MULTI-PROJECT) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
+<!-- ✅ EMS UPDATED BUILD: v21 (2027-01-02 SITES-INVENTORY-PRO + MULTI-PROJECT) (UI Pro + Ctrl+K + Table + Briefing + Toolkit + Google Maps + Geofence + Local Smart AI + Rental Pro UX) -->
 <html lang="ar" dir="rtl">
 <head>
 <!-- ═══════════════════════════════════════════════════════════════════════════════════
@@ -194,7 +194,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b192c'/%3E%3Ctext y='44' x='32' text-anchor='middle' font-size='36'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230d1b2a'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='110' font-family='Arial'%3E⚙️%3C/text%3E%3C/svg%3E">
-<title>EMS — PRO v10 Executive Import</title>
+<title>EMS — PRO v21</title>
 <script id="deployment-config">
 /* ═══════════════════════════════════════════════════════════════════════
    ⚙️ إعدادات النسخة (DEPLOYMENT CONFIG) — هذا هو الجزء الوحيد الذي يُعدَّل لكل عميل
@@ -558,9 +558,9 @@ window.APP_DEPLOYMENT = {
     var GLOBAL = /^(\.info|appUsers|uidIndex|accountRequests|accountRequestUsernames|passwordResetRequests|passwordResetRequestUsernames|loginLogs|projectRegistry|projects)(\/|$)/;
     var GLOBAL_LS = /^(hah_|firebase:|fb_config|lic_|ems-theme|ems-lang)|user|gemini|gmaps/i;
     var rawRef = null;
-    if (window.firebase && firebase.database) {
-        var probe = firebase.initializeApp({ databaseURL: 'https://probe-default-rtdb.firebaseio.com', projectId: 'probe' }, 'hahProbe');
-        var proto = Object.getPrototypeOf(firebase.database(probe)), orig = proto.ref;
+    if (window.firebase && firebase.database && firebase.database.Database) {
+        // نعدّل الكلاس مباشرةً بدون إنشاء أي تطبيق Firebase (البرنامج يعتمد على firebase.apps.length)
+        var proto = firebase.database.Database.prototype, orig = proto.ref;
         rawRef = function (p) { return orig.call(firebase.database(), p); };
         if (PID !== 'main') proto.ref = function (path) {
             if (path != null && typeof path !== 'string') return orig.call(this, path);
@@ -704,7 +704,6 @@ window.APP_DEPLOYMENT = {
     }
 })();
 </script>
-
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }</script>
@@ -7047,6 +7046,293 @@ html[data-theme="dark"] .eimp-tab.active {
 }
 </style>
 
+
+<style id="ems-sites-inv-v20-css">
+/* ═══════════ PART 10I — Sites Command Center & Inventory Hub (v20) ═══════════ */
+.ems-sites-wrap, .ems-inv-wrap { padding: 14px; }
+
+/* Shared Executive KPI Row */
+.ems-sites-kpis, .ems-inv-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (max-width: 960px) {
+  .ems-sites-kpis, .ems-inv-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .ems-sites-kpis, .ems-inv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ems-skpi {
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-top: 3px solid var(--sk-c, #0e7490);
+  border-radius: 13px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: inherit;
+  color: var(--ems-text);
+  box-shadow: var(--ems-shadow-card);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+button.ems-skpi { cursor: pointer; }
+button.ems-skpi:hover { transform: translateY(-2px); box-shadow: var(--ems-shadow-hover); border-color: var(--sk-c); }
+.ems-skpi .sv {
+  font-family: var(--mono);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ems-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.ems-skpi .sv small { font-size: 11px; color: var(--ems-text-muted); font-weight: 700; }
+.ems-skpi .sl { font-size: 10.5px; font-weight: 700; color: var(--ems-text-muted); white-space: nowrap; }
+.ems-skpi.k-navy { --sk-c: #0f2540; }
+.ems-skpi.k-teal { --sk-c: #0284c7; }
+.ems-skpi.k-ok   { --sk-c: #059669; }
+.ems-skpi.k-warn { --sk-c: #d97706; }
+.ems-skpi.k-bad  { --sk-c: #dc2626; }
+.ems-skpi.k-comp { --sk-c: #7c3aed; }
+html[data-theme="dark"] .ems-skpi.k-navy { --sk-c: #94a3b8; }
+
+/* Sites Toolbar & Actions */
+.ems-sites-toolbar, .ems-inv-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-radius: 14px;
+  box-shadow: var(--ems-shadow-card);
+}
+@media (min-width: 1024px) {
+  .ems-sites-toolbar { flex-direction: row; flex-wrap: wrap; align-items: center; }
+}
+.ems-sites-search, .ems-inv-search {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--ems-surface-2);
+  border: 1px solid var(--ems-border);
+  border-radius: 10px;
+  padding: 6px 11px;
+}
+.ems-sites-search input, .ems-inv-search input {
+  flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+  color: var(--ems-text); font-family: inherit; font-size: 12.5px;
+}
+.ems-sites-filter-pills, .ems-inv-chipgroup {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+}
+.ems-sp-pill, .ems-ip-chip {
+  border: 1px solid var(--ems-border);
+  background: var(--ems-surface-2);
+  color: var(--ems-text-muted);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.ems-sp-pill:hover, .ems-ip-chip:hover { border-color: var(--ems-amber); color: var(--ems-text); }
+.ems-sp-pill.active, .ems-ip-chip.active {
+  background: var(--ems-navy); color: #fff; border-color: transparent;
+}
+html[data-theme="dark"] .ems-sp-pill.active, html[data-theme="dark"] .ems-ip-chip.active {
+  background: var(--ems-amber); color: #0b192c;
+}
+.ems-sites-actions-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 12px; padding: 9px 11px;
+  background: var(--ems-surface); border: 1px solid var(--ems-border);
+  border-radius: 13px; box-shadow: var(--ems-shadow-card);
+}
+.ems-sites-month-wrap { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--ems-text); }
+.ems-sites-act-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Sites Cards Grid & Design */
+@media (min-width: 1024px) {
+  #sites-dashboard-list:not(.ems-sites-table-mode) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important;
+    gap: 14px !important;
+    max-width: none !important;
+  }
+  #sites-dashboard-list.ems-sites-table-mode {
+    display: block !important;
+    max-width: none !important;
+  }
+}
+.ems-scard {
+  background: var(--ems-surface) !important;
+  border: 1px solid var(--ems-border) !important;
+  border-radius: 16px !important;
+  padding: 13px !important;
+  margin-bottom: 0 !important;
+  display: flex; flex-direction: column; gap: 10px;
+  box-shadow: var(--ems-shadow-card) !important;
+  transition: transform 0.16s ease, box-shadow 0.18s ease !important;
+}
+.ems-scard.is-bad  { border-top: 4px solid #dc2626 !important; }
+.ems-scard.is-warn { border-top: 4px solid #f59e0b !important; }
+.ems-scard.is-ok   { border-top: 4px solid #10b981 !important; }
+.ems-scard:hover { transform: translateY(-2px); box-shadow: var(--ems-shadow-hover) !important; }
+
+.ems-scard-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ems-scard-title { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; color: var(--ems-text); }
+.ems-scard-sub { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.ems-scard-status { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.ems-scard-status.is-bad  { background: rgba(220,38,38,.12); color: #b91c1c; }
+.ems-scard-status.is-warn { background: rgba(245,158,11,.14); color: #b45309; }
+.ems-scard-status.is-ok   { background: rgba(16,185,129,.14); color: #047857; }
+html[data-theme="dark"] .ems-scard-status.is-bad  { color: #fca5a5; }
+html[data-theme="dark"] .ems-scard-status.is-warn { color: #fcd34d; }
+html[data-theme="dark"] .ems-scard-status.is-ok   { color: #6ee7b7; }
+.ems-scard-comp { text-align: center; line-height: 1.1; flex-shrink: 0; }
+.ems-scard-comp strong { display: block; font-family: var(--mono); font-size: 20px; font-weight: 800; }
+.ems-scard-comp span { font-size: 9.5px; color: var(--ems-text-muted); font-weight: 700; }
+
+.ems-scard-bar { display: flex; height: 7px; border-radius: 99px; overflow: hidden; background: var(--ems-surface-3); gap: 1px; }
+.ems-scard-bar i { display: block; height: 100%; }
+.ems-scard-bar .seg-ok   { background: #10b981; }
+.ems-scard-bar .seg-warn { background: #f59e0b; }
+.ems-scard-bar .seg-bad  { background: #dc2626; }
+.ems-scard-bar .seg-stop { background: #94a3b8; }
+
+.ems-scard-metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.ems-smet { background: var(--ems-surface-2); border: 1px solid var(--ems-border); border-radius: 9px; padding: 6px 3px; text-align: center; }
+.ems-smet .v { display: block; font-family: var(--mono); font-size: 14px; font-weight: 800; color: var(--ems-text); }
+.ems-smet .l { font-size: 9px; font-weight: 700; color: var(--ems-text-muted); }
+.ems-smet.ok .v   { color: #059669; }
+.ems-smet.bad .v  { color: #dc2626; }
+.ems-smet.warn .v { color: #d97706; }
+html[data-theme="dark"] .ems-smet.ok .v   { color: #34d399; }
+html[data-theme="dark"] .ems-smet.bad .v  { color: #f87171; }
+html[data-theme="dark"] .ems-smet.warn .v { color: #fbbf24; }
+
+.ems-scard-info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--ems-text-muted); padding: 0 2px; }
+.ems-scard-foot { display: flex; gap: 6px; margin-top: auto; }
+.ems-sbtn {
+  flex: 1; border: 1px solid var(--ems-border); background: var(--ems-surface-2); color: var(--ems-text);
+  border-radius: 9px; padding: 7px 9px; font-family: inherit; font-size: 11.5px; font-weight: 700;
+  cursor: pointer; transition: all 0.14s ease;
+}
+.ems-sbtn:hover { border-color: var(--ems-amber); background: var(--ems-amber-soft); }
+.ems-sbtn.primary { background: linear-gradient(135deg, #0b192c, #173454); color: #fff; border-color: transparent; }
+html[data-theme="dark"] .ems-sbtn.primary { background: linear-gradient(135deg, #e8a020, #c88a18); color: #0b192c; }
+.ems-sbtn.icon { flex: 0 0 36px; padding: 7px 0; }
+
+/* Sites KPI Table */
+.ems-sites-table .st-name { font-weight: 800; color: var(--ems-text); white-space: nowrap; }
+.ems-st-prog { display: flex; align-items: center; gap: 7px; min-width: 115px; }
+.ems-st-prog .bar { flex: 1; height: 7px; border-radius: 99px; background: var(--ems-surface-3); overflow: hidden; }
+.ems-st-prog .bar i { display: block; height: 100%; border-radius: 99px; }
+.ems-sites-hint { font-size: 11px; color: var(--ems-text-muted); margin-top: 8px; padding: 0 4px; }
+
+/* ═══════════ Inventory Toolbar & Cards ═══════════ */
+.ems-inv-toprow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.ems-inv-chipsrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+.ems-inv-actions .ems-qa-violet {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(79, 70, 229, 0.12)) !important;
+  border-color: rgba(124, 58, 237, 0.34) !important;
+}
+html[data-theme="dark"] .ems-inv-actions .ems-qa-violet { color: #ddd6fe !important; }
+
+@media (min-width: 1024px) {
+  #inv-list:not(.ems-inv-table-mode) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)) !important;
+    gap: 13px !important;
+    max-width: none !important;
+  }
+  #inv-list.ems-inv-table-mode {
+    display: block !important;
+    max-width: none !important;
+  }
+}
+.inventory-item-card.ems-icard {
+  background: var(--ems-surface) !important;
+  border: 1px solid var(--ems-border) !important;
+  border-radius: 15px !important;
+  padding: 12px !important;
+  margin-bottom: 0 !important;
+  display: flex; flex-direction: column; gap: 9px;
+  cursor: pointer;
+  box-shadow: var(--ems-shadow-card) !important;
+  transition: transform 0.15s ease, box-shadow 0.17s ease !important;
+}
+.inventory-item-card.ems-icard:hover { transform: translateY(-2px); box-shadow: var(--ems-shadow-hover) !important; }
+.inventory-item-card.ems-icard.is-out { border-top: 4px solid #dc2626 !important; }
+.inventory-item-card.ems-icard.is-low { border-top: 4px solid #f59e0b !important; }
+.inventory-item-card.ems-icard.is-ok  { border-top: 4px solid #10b981 !important; }
+
+.ems-icard-head { display: flex; align-items: flex-start; gap: 9px; }
+.ems-icard-icon {
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  background: var(--ems-surface-3); border: 1px solid var(--ems-border);
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.ems-icard-titlewrap { min-width: 0; flex: 1; }
+.ems-icard-title { font-size: 13.5px; font-weight: 800; color: var(--ems-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ems-icard-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 3px; }
+.ems-icard-partno {
+  font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+  color: var(--ems-teal); background: var(--ems-teal-soft);
+  padding: 1px 6px; border-radius: 6px; cursor: pointer;
+}
+html[data-theme="dark"] .ems-icard-partno { color: #38bdf8; }
+.ems-icard-status { font-size: 9.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.ems-icard-status.is-out { background: rgba(220,38,38,.13); color: #b91c1c; }
+.ems-icard-status.is-low { background: rgba(245,158,11,.15); color: #b45309; }
+.ems-icard-status.is-ok  { background: rgba(16,185,129,.14); color: #047857; }
+html[data-theme="dark"] .ems-icard-status.is-out { color: #fca5a5; }
+html[data-theme="dark"] .ems-icard-status.is-low { color: #fcd34d; }
+html[data-theme="dark"] .ems-icard-status.is-ok  { color: #6ee7b7; }
+
+.ems-icard-mat { font-size: 10px; color: var(--ems-teal); font-family: var(--mono); background: var(--ems-surface-2); padding: 4px 8px; border-radius: 7px; border: 1px solid var(--ems-border); }
+.ems-icard-barwrap { display: flex; align-items: center; gap: 8px; }
+.ems-icard-bar { flex: 1; height: 7px; border-radius: 99px; background: var(--ems-surface-3); overflow: hidden; }
+.ems-icard-bar i { display: block; height: 100%; border-radius: 99px; }
+.ems-icard-bar-lbl { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--ems-text-muted); white-space: nowrap; }
+
+.ems-icard-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ems-imet { background: var(--ems-surface-2); border: 1px solid var(--ems-border); border-radius: 9px; padding: 6px 4px; text-align: center; }
+.ems-imet .v { display: block; font-family: var(--mono); font-size: 13.5px; font-weight: 800; color: var(--ems-text); }
+.ems-imet .l { font-size: 9px; font-weight: 700; color: var(--ems-text-muted); }
+.ems-icard-desc { font-size: 10.5px; color: var(--ems-text-muted); border-top: 1px dashed var(--ems-border); padding-top: 6px; }
+
+.ems-icard-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--ems-border); }
+.ems-icard-qtyctrl { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ems-text); }
+.ems-icard-acts { display: flex; gap: 5px; }
+.ems-iq-btn {
+  width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--ems-border);
+  font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--ems-surface-2); color: var(--ems-text); transition: all 0.13s ease;
+}
+.ems-iq-btn.minus:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+.ems-iq-btn.plus:hover  { background: #059669; color: #fff; border-color: #059669; }
+.ems-iq-btn.edit:hover  { background: var(--ems-amber-soft); border-color: var(--ems-amber); }
+.ems-iq-btn.del:hover   { background: rgba(220,38,38,.16); border-color: #dc2626; }
+
+.ems-istatus { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.ems-istatus.out { background: rgba(220,38,38,.14); color: #b91c1c; }
+.ems-istatus.low { background: rgba(245,158,11,.16); color: #b45309; }
+.ems-istatus.ok  { background: rgba(16,185,129,.14); color: #047857; }
+html[data-theme="dark"] .ems-istatus.out { color: #fca5a5; }
+html[data-theme="dark"] .ems-istatus.low { color: #fcd34d; }
+html[data-theme="dark"] .ems-istatus.ok  { color: #6ee7b7; }
+</style>
+
 </head>
 <body>
 <!-- ═══════════════════════════════════════════════════════════════════════
@@ -7202,20 +7488,54 @@ html[data-theme="dark"] .eimp-tab.active {
   <div id="alert-bar" style="display:none"></div>
   
   <div id="view-home"><div class="dash-hero"><div class="dash-hero-deco"><svg viewBox="0 0 24 24"><use href="#ic-crane"/></svg></div><div class="dash-hero-text"><div class="ehx-hero-meta"><span class="ehx-hero-eyebrow-pill"><span class="ehx-live-dot"></span> LIVE • Equipment Management</span><span class="ehx-hero-clock-pill" id="ehx-live-clock">🕒 —</span></div><div class="dash-hero-title"><span class="i18n-label" data-en="Dashboard" data-ar="لوحة القيادة التنفيذية"></span></div><div class="dash-hero-sub"><span class="i18n-label" data-en="Real-time tracking of equipment, maintenance, and fuel status across all sites." data-ar="متابعة شاملة لحالة الأسطول والصيانة والوقود ومؤشرات الأداء لحظة بلحظة عبر جميع المواقع."></span></div></div><div class="ehx-hero-side"><div class="ehx-readiness-card"><div class="ehx-readiness-ring" id="ehx-hero-ring" style="--ehx-pct:0%"><span id="ehx-hero-pct">—</span></div><div class="ehx-readiness-info"><span class="ehx-readiness-label">جاهزية الأسطول الحالية</span><span class="ehx-readiness-value" id="ehx-hero-readiness-txt">جاري الحساب...</span></div></div><div class="ehx-hero-btns"><button type="button" class="ehx-hero-btn ehx-hero-btn-primary" onclick="openExecutiveDashboard()">📊 اللوحة التنفيذية</button><button type="button" class="ehx-hero-btn" onclick="window.openDailyBriefingModal && window.openDailyBriefingModal()">📋 ملخص الوردية</button><button type="button" class="ehx-hero-btn" onclick="toggleGlobalSearch()">🔍 بحث</button></div></div><div class="dash-hero-art"><svg viewBox="0 0 24 24"><use href="#ic-gauge"/></svg></div></div><div id="report-reminder-banner"></div><div id="ems-home-alerts-strip"></div><div class="stats-row" id="stats-summary"></div><div class="home-layout"><div class="home-main"><div id="ems-home-health-card"></div><div id="ehx-maint-radar"></div><div id="home-hr-section"></div><div id="home-usage-section"><div class="hdash-head"><div class="section-title">📊 <span class="i18n-label" data-en="Equipment Usage: Owned vs Rented" data-ar="استخدام المعدات: الملك والإيجار"></span></div></div><div id="home-usage-note"></div><div class="stats-row" id="home-usage-cards"></div></div><div class="hdash-section" id="home-dash-section"><div class="hdash-head"><div class="section-title">📈 <span class="i18n-label" data-en="Interactive Dashboard" data-ar="التحليلات والرسومات البيانية التفاعلية"></span></div><span class="hdash-period" id="home-dash-period"></span></div><div class="hdash-grid"><div class="hdash-card solo c-hours"><div class="hdash-card-head"><span class="hdash-ico">⏱️</span><span class="hdash-title">مقارنة ساعات التشغيل</span></div><div class="hdash-body"><canvas id="chart-home-hours"></canvas></div></div><div class="hdash-card solo c-cost"><div class="hdash-card-head"><span class="hdash-ico">💰</span><span class="hdash-title">مقارنة تكلفة الإيجار</span></div><div class="hdash-body"><canvas id="chart-home-cost"></canvas></div></div><div class="hdash-card c-split"><div class="hdash-card-head"><span class="hdash-ico">🍩</span><span class="hdash-title">توزيع الملك مقابل الإيجار</span></div><div class="hdash-body"><canvas id="chart-home-split"></canvas></div></div><div class="hdash-card c-fleet"><div class="hdash-card-head"><span class="hdash-ico">🛡️</span><span class="hdash-title">توزيع حالة الأسطول</span><span class="hdash-kpi" id="hdash-kpi-fleet"></span></div><div class="hdash-body"><canvas id="home-chart-fleet"></canvas></div></div><div class="hdash-card wide c-fuel"><div class="hdash-card-head"><span class="hdash-ico">⛽</span><span class="hdash-title">اتجاه استهلاك وتكلفة الوقود — آخر 6 دورات</span><span class="hdash-kpi" id="hdash-kpi-fuel"></span></div><div class="hdash-body"><canvas id="home-chart-fuel"></canvas></div><button class="hdash-more" onclick="switchView('fuel')">تفاصيل الوقود ‹</button></div><div class="hdash-card wide c-top"><div class="hdash-card-head"><span class="hdash-ico">🏆</span><span class="hdash-title">أعلى 10 معدات تشغيلًا في الدورة</span><span class="hdash-kpi" id="hdash-kpi-top"></span></div><div class="hdash-body" id="home-chart-top-wrap"><canvas id="home-chart-top"></canvas></div><button class="hdash-more" onclick="switchView('analytics')">كل التحليلات ‹</button></div><div class="hdash-card wide c-maint"><div class="hdash-card-head"><span class="hdash-ico">🔧</span><span class="hdash-title">الصيانات المكتملة — آخر 6 دورات</span><span class="hdash-kpi" id="hdash-kpi-maint"></span></div><div class="hdash-body"><canvas id="home-chart-maint"></canvas></div><button class="hdash-more" onclick="switchView('maintenance')">تفاصيل الصيانة ‹</button></div><div class="hdash-card wide c-fuel14"><div class="hdash-card-head"><span class="hdash-ico">📉</span><span class="hdash-title">الاستهلاك اليومي للوقود — آخر 14 يومًا</span><span class="hdash-kpi" id="hdash-kpi-fuel14"></span></div><div class="hdash-body"><canvas id="home-chart-fuel-14d"></canvas></div><button class="hdash-more" onclick="switchView('fuel')">سجل الوقود ‹</button></div><div class="hdash-card wide c-types"><div class="hdash-card-head"><span class="hdash-ico">🏗️</span><span class="hdash-title">توزيع أنواع المعدات (ملك مقابل إيجار)</span><span class="hdash-kpi" id="hdash-kpi-types"></span></div><div class="hdash-body"><canvas id="home-chart-types"></canvas></div><button class="hdash-more" onclick="switchView('equipment')">كل المعدات ‹</button></div></div></div></div><div class="home-side"><div class="home-panel home-quick"><div class="hdash-head"><div class="section-title">⚡ <span class="i18n-label" data-en="Quick Actions" data-ar="أدوات التحكم السريعة"></span></div></div><div class="home-quick-actions"><button onclick="openExecutiveDashboard()" class="home-quick-btn ehx-qa-primary ehx-qa-exec"><span class="qi">📊</span><span class="i18n-label" data-en="Executive Dashboard" data-ar="لوحة مؤشرات المديرين"></span></button><button id="force-refresh-btn" class="home-quick-btn ehx-qa-refresh"><span class="qi">🔄</span><span class="i18n-label" data-en="Refresh" data-ar="تحديث البيانات"></span></button><button id="ems-home-briefing-btn" onclick="window.openDailyBriefingModal && window.openDailyBriefingModal()" class="home-quick-btn ehx-qa-brief"><span class="qi">📋</span><span class="i18n-label" data-en="Shift Briefing" data-ar="ملخص الوردية"></span></button><button id="ai-analysis-btn" onclick="openAiAnalysisModal()" class="home-quick-btn ehx-qa-ai"><span class="qi">🧠</span><span class="i18n-label" data-en="AI Analysis" data-ar="تحليل ذكي AI"></span></button><button onclick="openAiReportModal()" class="home-quick-btn ehx-qa-report"><span class="qi">🤖</span><span class="i18n-label" data-en="AI Report" data-ar="تقرير AI"></span></button><button id="ems-home-toolkit-btn" onclick="window.openSiteToolkitModal && window.openSiteToolkitModal()" class="home-quick-btn ehx-qa-tools"><span class="qi">🧮</span><span class="i18n-label" data-en="Site Tools" data-ar="أدوات الموقع"></span></button><button id="data-manager-btn" onclick="openDataManagerModal()" class="home-quick-btn ehx-qa-data"><span class="qi">🗄️</span><span class="i18n-label" data-en="Data & Storage" data-ar="البيانات والمساحة"></span></button></div></div><div class="section home-sections"><div class="section-title">📂 <span class="i18n-label" data-en="Sections" data-ar="أقسام وصفحات النظام"></span></div><div id="home-app-grid" class="app-grid"></div></div></div></div></div>
-  <div id="view-sites" style="display:none"><div style="padding:14px">
-    <div class="search-box"><span>🔍</span><input type="text" id="search-site" placeholder="بحث باسم الموقع..."></div>
-    <div style="display:flex;gap:8px;margin-bottom:10px">
-      <button id="sites-mode-cards-btn" class="big-btn" style="margin:0;flex:1;font-size:12px;padding:8px;background:linear-gradient(135deg,#0284c7,#075985)">🗂️ عرض الكروت</button>
-      <button id="sites-mode-kpi-btn" class="big-btn" style="margin:0;flex:1;font-size:12px;padding:8px;background:linear-gradient(135deg,#0284c7,#075985)">📊 مقارنة الأداء</button>
+  <div id="view-sites" style="display:none">
+    <div class="ems-sites-wrap">
+      <!-- KPI Summary Strip -->
+      <div id="sites-summary-row" class="ems-sites-kpis"></div>
+
+      <!-- Unified Toolbar -->
+      <div class="ems-sites-toolbar">
+        <div class="ems-sites-search">
+          <span>🔍</span>
+          <input type="text" id="search-site" placeholder="بحث باسم الموقع أو المشروع...">
+        </div>
+        <div class="ems-sites-filter-pills" id="ems-sites-status-pills">
+          <button type="button" class="ems-sp-pill active" data-sfilt="all" onclick="window.emsSitesSetFilter('all')">الكل</button>
+          <button type="button" class="ems-sp-pill p-bad" data-sfilt="overdue" onclick="window.emsSitesSetFilter('overdue')">🔴 متأخرة</button>
+          <button type="button" class="ems-sp-pill p-warn" data-sfilt="soon" onclick="window.emsSitesSetFilter('soon')">🟡 قريبة</button>
+          <button type="button" class="ems-sp-pill p-ok" data-sfilt="ok" onclick="window.emsSitesSetFilter('ok')">🟢 سليمة</button>
+          <button type="button" class="ems-sp-pill" data-sfilt="stopped" onclick="window.emsSitesSetFilter('stopped')">⛔ بها متوقفة</button>
+        </div>
+        <select id="ems-sites-sort-select" class="ems-ctrl-select" onchange="renderSitesDashboard()" title="ترتيب المواقع">
+          <option value="overdue">⚠️ الأكثر تأخرًا أولاً</option>
+          <option value="total">🚜 الأكثر معدات</option>
+          <option value="compliance_asc">📉 الأقل التزامًا</option>
+          <option value="compliance_desc">📈 الأعلى التزامًا</option>
+          <option value="name">🔤 الاسم (أ-ي)</option>
+        </select>
+        <div class="ems-view-toggle">
+          <button type="button" id="sites-mode-cards-btn" class="active" title="عرض الكروت">⊞ كروت</button>
+          <button type="button" id="sites-mode-kpi-btn" title="جدول مقارنة الأداء">☰ مقارنة KPI</button>
+        </div>
+      </div>
+
+      <!-- Reports & Export Action Strip -->
+      <div class="ems-sites-actions-bar">
+        <div class="ems-sites-month-wrap">
+          <label for="unified-report-month">📅 شهر التقرير:</label>
+          <input type="month" id="unified-report-month" class="ems-ctrl-select">
+        </div>
+        <div class="ems-sites-act-btns">
+          <button id="sites-report-btn" type="button" class="ems-pill-btn primary">📤 تقرير دوري لكل المواقع</button>
+          <button id="unified-report-btn" type="button" class="ems-pill-btn">📋 تقرير شهري موحّد PDF</button>
+          <button type="button" class="ems-pill-btn" onclick="window.emsSitesExportExcel()">📥 تصدير Excel</button>
+          <button type="button" class="ems-pill-btn" onclick="window.emsSitesShareWhatsApp()">📱 ملخص واتساب</button>
+        </div>
+      </div>
+
+      <div id="sites-dashboard-list"></div>
     </div>
-    <input type="month" id="unified-report-month" style="width:100%;box-sizing:border-box;border:none;outline:none;font-family:inherit;background:white;border-radius:30px;padding:9px 14px;font-size:12.5px;box-shadow:0 1px 3px rgba(0,0,0,0.05);margin-bottom:8px">
-    <div class="home-quick-actions" style="grid-template-columns:repeat(2,1fr);padding:0 0 10px">
-      <button id="sites-report-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">📤</span>تقرير دوري لكل المواقع</button>
-      <button id="unified-report-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">📋</span>تقرير شهري موحّد PDF</button>
-    </div>
-    <div id="sites-summary-row" style="display:flex;gap:8px;margin-bottom:12px"></div>
-    <div id="sites-dashboard-list"></div>
-  </div></div>
+  </div>
 
   <div id="view-analytics" style="display:none"><div style="padding:14px">
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
@@ -7488,15 +7808,73 @@ html[data-theme="dark"] .eimp-tab.active {
     </div>
     <div id="maintenance-list"></div></div></div>
   
-  <div id="view-inventory" style="display:none"><div style="padding:14px"><div class="search-box" style="margin-bottom:8px"><span>🔍</span><input type="text" id="search-inventory" placeholder="بحث باسم أو رقم قطعة..."></div><div class="search-box"><span>🏷️</span><select id="category-filter"><option value="all">جميع الأصناف</option><option value="filter">فلاتر</option><option value="oil">زيوت</option><option value="tire">إطارات</option><option value="spare">قطع غيار</option><option value="other">أخرى</option></select></div><div class="home-quick-actions" style="padding:0 0 10px">
-  <button id="add-inventory-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">📦</span>إضافة صنف</button>
-  <button id="export-inventory-excel-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)"><span class="qi">📊</span>تصدير Excel</button>
-  <button onclick="pmOpenGroupsPage()" class="home-quick-btn" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)"><span class="qi">🧩</span>مجموعات الفلاتر</button>
-  <button id="fix-filter-category-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#0284c7,#075985)" onclick="fixMiscategorizedFilters()"><span class="qi">🔍</span>تصحيح الفلاتر</button>
-  <button id="delete-all-inventory-btn" class="home-quick-btn" style="background:linear-gradient(135deg,#dc2626,#b91c1c)"><span class="qi">🗑️</span>حذف الكل</button>
-</div>
-<div id="ems-inv-pro-summary"></div><div id="inv-list"></div></div></div>
-  
+  <div id="view-inventory" style="display:none">
+    <div class="ems-inv-wrap">
+      <!-- Interactive Inventory Summary Strip (filled by renderInventory!) -->
+      <div id="ems-inv-pro-summary" class="ems-inv-kpis"></div>
+
+      <!-- Unified Search, Category Chips, Stock Filter, Sort & View Toggle -->
+      <div class="ems-inv-toolbar">
+        <div class="ems-inv-toprow">
+          <div class="ems-inv-search">
+            <span>🔍</span>
+            <input type="text" id="search-inventory" placeholder="بحث باسم الصنف، رقم القطعة، رقم المادة الكامل، أو الوصف...">
+          </div>
+          <select id="category-filter" class="ems-ctrl-select" onchange="window.emsInvSyncCatChips()">
+            <option value="all">🏷️ كل التصنيفات</option>
+            <option value="filter">🔧 فلاتر</option>
+            <option value="oil">🛢️ زيوت</option>
+            <option value="tire">🛞 إطارات</option>
+            <option value="spare">⚙️ قطع غيار</option>
+            <option value="other">📦 أخرى</option>
+          </select>
+          <select id="ems-inv-sort-select" class="ems-ctrl-select" onchange="renderInventory()" title="ترتيب">
+            <option value="default">⚠️ النواقص أولاً</option>
+            <option value="qty_asc">📉 الأقل كمية</option>
+            <option value="qty_desc">📈 الأعلى كمية</option>
+            <option value="name">🔤 الاسم (أ-ي)</option>
+            <option value="value_desc">💰 الأعلى قيمة</option>
+          </select>
+          <div class="ems-view-toggle">
+            <button type="button" id="ems-iv-cards-btn" class="active" onclick="window.emsInvSetViewMode('cards')" title="عرض البطاقات">⊞</button>
+            <button type="button" id="ems-iv-table-btn" onclick="window.emsInvSetViewMode('table')" title="عرض الجدول السريع">☰</button>
+          </div>
+        </div>
+
+        <div class="ems-inv-chipsrow">
+          <div class="ems-inv-chipgroup" id="ems-inv-cat-chips">
+            <button type="button" class="ems-ip-chip active" data-cat="all" onclick="window.emsInvPickCat('all')">الكل</button>
+            <button type="button" class="ems-ip-chip" data-cat="filter" onclick="window.emsInvPickCat('filter')">🔧 فلاتر</button>
+            <button type="button" class="ems-ip-chip" data-cat="oil" onclick="window.emsInvPickCat('oil')">🛢️ زيوت</button>
+            <button type="button" class="ems-ip-chip" data-cat="tire" onclick="window.emsInvPickCat('tire')">🛞 إطارات</button>
+            <button type="button" class="ems-ip-chip" data-cat="spare" onclick="window.emsInvPickCat('spare')">⚙️ قطع غيار</button>
+            <button type="button" class="ems-ip-chip" data-cat="other" onclick="window.emsInvPickCat('other')">📦 أخرى</button>
+          </div>
+          <div class="ems-inv-chipgroup" id="ems-inv-stock-chips">
+            <button type="button" class="ems-ip-chip active" data-stk="all" onclick="window.emsInvPickStock('all')">كل الحالات</button>
+            <button type="button" class="ems-ip-chip p-bad" data-stk="out" onclick="window.emsInvPickStock('out')">🔴 نفذ (0)</button>
+            <button type="button" class="ems-ip-chip p-warn" data-stk="low" onclick="window.emsInvPickStock('low')">🟡 منخفض</button>
+            <button type="button" class="ems-ip-chip p-ok" data-stk="ok" onclick="window.emsInvPickStock('ok')">🟢 متوفر</button>
+          </div>
+          <span id="ems-inv-count-badge" class="ems-eq-count-badge">0</span>
+          <button type="button" class="ems-pill-btn" onclick="window.emsInvResetFilters()">مسح</button>
+        </div>
+      </div>
+
+      <!-- Clean Action Buttons Row (all original IDs & onclick preserved!) -->
+      <div class="home-quick-actions ems-inv-actions" style="padding:0 0 12px">
+        <button id="add-inventory-btn" class="home-quick-btn"><span class="qi">📦</span>إضافة صنف</button>
+        <button id="export-inventory-excel-btn" class="home-quick-btn"><span class="qi">📊</span>تصدير Excel</button>
+        <button type="button" class="home-quick-btn ems-qa-highlight" onclick="window.emsInvExportShortageOrder()"><span class="qi">📋</span>طلب شراء النواقص</button>
+        <button onclick="pmOpenGroupsPage()" class="home-quick-btn ems-qa-violet"><span class="qi">🧩</span>مجموعات الفلاتر</button>
+        <button id="fix-filter-category-btn" class="home-quick-btn" onclick="fixMiscategorizedFilters()"><span class="qi">🔍</span>تصحيح التصنيف</button>
+        <button id="delete-all-inventory-btn" class="home-quick-btn" title="حذف كل الأصناف"><span class="qi">🗑️</span>حذف الكل</button>
+      </div>
+
+      <div id="inv-list"></div>
+    </div>
+  </div>
+
   <div id="view-rental" style="display:none">
     <div class="ems-rental-wrap">
       <div id="rental-requests-banner"></div>
@@ -20827,45 +21205,182 @@ function saveFilterAlternatives() {
 
 function renderInventory() {
     var container = document.getElementById('inv-list');
-    var filtered = inventoryItems.slice();
+    if (!container) return;
+
+    var allItems = Array.isArray(inventoryItems) ? inventoryItems : [];
     var category = document.getElementById('category-filter') ? document.getElementById('category-filter').value : 'all';
     var searchText = document.getElementById('search-inventory') ? document.getElementById('search-inventory').value.trim().toLowerCase() : '';
+    var stockFilter = window.__emsInvStockFilter || 'all';
+    var sortBy = (document.getElementById('ems-inv-sort-select') || {}).value || 'default';
+    var viewMode = 'cards';
+    try { viewMode = localStorage.getItem('ems_inv_view_mode') || 'cards'; } catch (e) {}
+
+    // Live Summary KPIs (always over full inventoryItems)
+    var totalUnits = 0, lowCount = 0, outCount = 0, okCount = 0, totalVal = 0;
+    allItems.forEach(function(it) {
+        var q = parseFloat(it.qty) || 0;
+        var m = parseFloat(it.minQty) || 0;
+        var p = parseFloat(it.price) || 0;
+        totalUnits += q;
+        totalVal += Math.max(0, q) * Math.max(0, p);
+        if (q <= 0) outCount++;
+        else if (q <= m) lowCount++;
+        else okCount++;
+    });
+
+    var sumHost = document.getElementById('ems-inv-pro-summary');
+    if (sumHost) {
+        sumHost.innerHTML =
+            '<button type="button" class="ems-skpi k-navy" onclick="window.emsInvPickStock(\'all\')"><span class="sv">' + allItems.length + '</span><span class="sl">📦 إجمالي الأصناف</span></button>' +
+            '<div class="ems-skpi k-teal"><span class="sv">' + formatNumber(Math.round(totalUnits * 100) / 100) + '</span><span class="sl">🔢 إجمالي الكميات</span></div>' +
+            '<button type="button" class="ems-skpi k-ok" onclick="window.emsInvPickStock(\'ok\')"><span class="sv">' + okCount + '</span><span class="sl">🟢 متوفر</span></button>' +
+            '<button type="button" class="ems-skpi k-warn" onclick="window.emsInvPickStock(\'low\')"><span class="sv">' + lowCount + '</span><span class="sl">🟡 منخفض</span></button>' +
+            '<button type="button" class="ems-skpi k-bad" onclick="window.emsInvPickStock(\'out\')"><span class="sv">' + outCount + '</span><span class="sl">🔴 نفذ (0)</span></button>' +
+            '<div class="ems-skpi k-comp"><span class="sv">' + (totalVal > 0 ? formatNumber(Math.round(totalVal)) : '—') + '</span><span class="sl">💰 القيمة (ج.م)</span></div>';
+    }
+
+    var filtered = allItems.slice();
     if (category && category !== 'all') {
         filtered = filtered.filter(function(i) { return i.category === category; });
+    }
+    if (stockFilter !== 'all') {
+        filtered = filtered.filter(function(i) {
+            var q = parseFloat(i.qty) || 0, m = parseFloat(i.minQty) || 0;
+            if (stockFilter === 'out') return q <= 0;
+            if (stockFilter === 'low') return q > 0 && q <= m;
+            if (stockFilter === 'ok') return q > m;
+            return true;
+        });
     }
     if (searchText) {
         filtered = filtered.filter(function(i) {
             return (i.name && i.name.toLowerCase().indexOf(searchText) !== -1) ||
-                   (i.partNo && i.partNo.toLowerCase().indexOf(searchText) !== -1);
+                   (i.partNo && String(i.partNo).toLowerCase().indexOf(searchText) !== -1) ||
+                   (i.fullMaterial && String(i.fullMaterial).toLowerCase().indexOf(searchText) !== -1) ||
+                   (i.fullDescription && i.fullDescription.toLowerCase().indexOf(searchText) !== -1) ||
+                   (i.notes && i.notes.toLowerCase().indexOf(searchText) !== -1);
         });
     }
-    // الكروت بتعرض المخزون فقط — مفيش ربط بالمعدات ولا بدائل (الاعتماد على «مجموعات الفلاتر» للطلبيات)
+
+    filtered.sort(function(a, b) {
+        var qa = parseFloat(a.qty) || 0, ma = parseFloat(a.minQty) || 0, pa = parseFloat(a.price) || 0;
+        var qb = parseFloat(b.qty) || 0, mb = parseFloat(b.minQty) || 0, pb = parseFloat(b.price) || 0;
+        if (sortBy === 'qty_asc') return qa - qb;
+        if (sortBy === 'qty_desc') return qb - qa;
+        if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '', 'ar');
+        if (sortBy === 'value_desc') return (qb * pb) - (qa * pa);
+        // Default: out-of-stock -> low-stock -> ok
+        var ra = qa <= 0 ? 0 : qa <= ma ? 1 : 2;
+        var rb = qb <= 0 ? 0 : qb <= mb ? 1 : 2;
+        if (ra !== rb) return ra - rb;
+        return (a.name || '').localeCompare(b.name || '', 'ar');
+    });
+
+    var cntBadge = document.getElementById('ems-inv-count-badge');
+    if (cntBadge) cntBadge.textContent = filtered.length + ' / ' + allItems.length;
+
+    var bc = document.getElementById('ems-iv-cards-btn');
+    var bt = document.getElementById('ems-iv-table-btn');
+    if (bc) bc.classList.toggle('active', viewMode === 'cards');
+    if (bt) bt.classList.toggle('active', viewMode === 'table');
+
+    if (typeof window.emsInvSyncCatChips === 'function') window.emsInvSyncCatChips(true);
+
+    if (!filtered.length) {
+        container.classList.remove('ems-inv-table-mode');
+        container.innerHTML = '<div class="empty-state ems-empty-pro"><div style="font-size:36px;margin-bottom:8px">📦</div><div style="font-weight:800;margin-bottom:4px">لا توجد أصناف مطابقة</div><div style="font-size:12px;opacity:.75;margin-bottom:12px">جرّب تعديل البحث أو إزالة الفلاتر المفعّلة</div><button type="button" class="ems-pill-btn" onclick="window.emsInvResetFilters()">إعادة ضبط الفلاتر</button></div>';
+        updateBellCounter();
+        return;
+    }
+
+    var catIcon = function(cat) {
+        return cat === 'oil' ? '🛢️' : cat === 'filter' ? '🔧' : cat === 'tire' ? '🛞' : cat === 'spare' ? '⚙️' : '📦';
+    };
+    var canAdminInv = hasPermission('all');
+
+    if (viewMode === 'table') {
+        container.classList.add('ems-inv-table-mode');
+        var rows = filtered.map(function(item) {
+            var qty = parseFloat(item.qty) || 0, minQ = parseFloat(item.minQty) || 0, price = parseFloat(item.price) || 0;
+            var isOut = qty <= 0, isLow = qty > 0 && qty <= minQ;
+            var stCls = isOut ? 'out' : isLow ? 'low' : 'ok';
+            var stLbl = isOut ? 'نفذ' : isLow ? 'منخفض' : 'متوفر';
+            return '<tr onclick="showInventoryItemDetail(\'' + item.id + '\')">' +
+                '<td style="text-align:center;font-size:15px">' + catIcon(item.category) + '</td>' +
+                '<td style="font-weight:700">' + escapeHtml(item.name) + '</td>' +
+                '<td class="ems-table-code">' + escapeHtml(item.partNo || '—') + '</td>' +
+                '<td>' + getCategoryBadge(item.category) + '</td>' +
+                '<td style="text-align:center;font-weight:800">' + qty + ' ' + escapeHtml(item.unit || '') + '</td>' +
+                '<td style="text-align:center">' + minQ + '</td>' +
+                '<td><span class="ems-istatus ' + stCls + '">' + stLbl + '</span></td>' +
+                '<td style="text-align:center">' + (price > 0 ? formatNumber(price) : '—') + '</td>' +
+                '<td style="text-align:center;font-weight:700">' + (price > 0 ? formatNumber(Math.round(qty * price)) : '—') + '</td>' +
+                (canAdminInv ? '<td onclick="event.stopPropagation()" style="white-space:nowrap">' +
+                    '<button type="button" class="ems-iq-btn minus" onclick="adjustInventoryQty(\'' + item.id + '\',-1)">−</button> ' +
+                    '<button type="button" class="ems-iq-btn plus" onclick="adjustInventoryQty(\'' + item.id + '\',1)">+</button> ' +
+                    '<button type="button" class="ems-iq-btn del" onclick="confirmDelete(\'inventoryItems\',\'' + item.id + '\')" title="حذف">🗑️</button>' +
+                '</td>' : '<td></td>') +
+            '</tr>';
+        }).join('');
+        container.innerHTML = '<div class="ems-table-wrap"><table class="ems-table ems-inv-table">' +
+            '<thead><tr><th></th><th>الصنف</th><th>رقم القطعة</th><th>التصنيف</th><th style="text-align:center">الكمية</th><th style="text-align:center">الحد الأدنى</th><th>الحالة</th><th style="text-align:center">السعر</th><th style="text-align:center">القيمة</th><th>إجراءات</th></tr></thead>' +
+            '<tbody>' + rows + '</tbody></table></div>';
+        updateBellCounter();
+        return;
+    }
+
+    container.classList.remove('ems-inv-table-mode');
     container.innerHTML = filtered.map(function(item) {
-        var qty = parseFloat(item.qty) || 0, minQ = parseFloat(item.minQty) || 0, low = qty <= minQ;
-        return '<div class="inventory-item-card" onclick="showInventoryItemDetail(\'' + item.id + '\')">' +
-            '<div class="card-header">' +
-            '<div>' +
-            '<div class="card-title"><span class="c-ico">' + (item.category === 'oil' ? '🛢️' : item.category === 'filter' ? '🔧' : '📦') + '</span> ' + escapeHtml(item.name) + '</div>' +
-            '<div class="card-code">' + escapeHtml(item.partNo) + ' ' + getCategoryBadge(item.category) + '</div>' +
-            (item.fullMaterial ? '<div class="card-code" style="font-size:9px;color:var(--info);margin-top:3px">📋 ' + escapeHtml(item.fullMaterial.substring(0, 50)) + (item.fullMaterial.length > 50 ? '...' : '') + '</div>' : '') +
+        var qty = parseFloat(item.qty) || 0, minQ = parseFloat(item.minQty) || 0, price = parseFloat(item.price) || 0;
+        var isOut = qty <= 0, isLow = qty > 0 && qty <= minQ;
+        var stCls = isOut ? 'is-out' : isLow ? 'is-low' : 'is-ok';
+        var stLbl = isOut ? '● نفذ من المخزن' : isLow ? '● كمية منخفضة' : '● متوفر';
+        var barRef = Math.max(minQ * 2, qty, 1);
+        var barPct = Math.max(0, Math.min(100, Math.round((qty / barRef) * 100)));
+        var barClr = isOut ? '#dc2626' : isLow ? '#f59e0b' : '#10b981';
+
+        return '<div class="inventory-item-card ems-icard ' + stCls + '" onclick="showInventoryItemDetail(\'' + item.id + '\')">' +
+            '<div class="ems-icard-head">' +
+              '<div class="ems-icard-icon">' + catIcon(item.category) + '</div>' +
+              '<div class="ems-icard-titlewrap">' +
+                '<div class="ems-icard-title" title="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + '</div>' +
+                '<div class="ems-icard-sub">' +
+                  '<span class="ems-icard-partno" dir="ltr" onclick="event.stopPropagation();window.emsInvCopyPart(\'' + escapeHtml(item.partNo || '') + '\')" title="انقر لنسخ رقم القطعة">#' + escapeHtml(item.partNo || '—') + '</span>' +
+                  getCategoryBadge(item.category) +
+                '</div>' +
+              '</div>' +
+              '<span class="ems-icard-status ' + stCls + '">' + stLbl + '</span>' +
             '</div>' +
-            '<span class="badge ' + (low ? 'badge-maintenance' : 'badge-working') + '">' + qty + ' ' + escapeHtml(item.unit || '') + '</span>' +
+
+            (item.fullMaterial ? '<div class="ems-icard-mat">📋 ' + escapeHtml(item.fullMaterial.substring(0, 64)) + (item.fullMaterial.length > 64 ? '…' : '') + '</div>' : '') +
+
+            '<div class="ems-icard-barwrap">' +
+              '<div class="ems-icard-bar"><i style="width:' + (isOut ? 0 : barPct) + '%;background:' + barClr + '"></i></div>' +
+              '<span class="ems-icard-bar-lbl">' + qty + ' / ' + minQ + ' ' + escapeHtml(item.unit || '') + '</span>' +
             '</div>' +
-            '<div class="grid-3" style="margin-top:10px">' +
-            '<div><div class="detail-label"><span class="i18n-label" data-en="Quantity" data-ar="الكمية"></span></div><div class="detail-value" style="color:var(--primary);font-weight:700">' + qty + '</div></div>' +
-            '<div><div class="detail-label"><span class="i18n-label" data-en="Minimum" data-ar="الحد الأدنى"></span></div><div class="detail-value">' + minQ + '</div></div>' +
-            '<div><div class="detail-label"><span class="i18n-label" data-en="Status" data-ar="الحالة"></span></div><div class="detail-value" style="color:' + (low ? 'var(--danger)' : 'var(--success)') + '">' + (low ? '⚠️ تحت الحد' : '✓ كافٍ') + '</div></div>' +
+
+            '<div class="ems-icard-metrics">' +
+              '<div class="ems-imet"><span class="v">' + qty + '</span><span class="l">الكمية (' + escapeHtml(item.unit || '-') + ')</span></div>' +
+              '<div class="ems-imet"><span class="v">' + minQ + '</span><span class="l">الحد الأدنى</span></div>' +
+              '<div class="ems-imet"><span class="v">' + (price > 0 ? formatNumber(Math.round(qty * price)) : '—') + '</span><span class="l">' + (price > 0 ? 'القيمة (ج.م)' : 'السعر غير مسجل') + '</span></div>' +
             '</div>' +
-            (item.fullDescription && item.fullDescription !== item.name ? '<div style="font-size:10px;color:var(--gray);margin-top:5px;border-top:1px solid #eef2f6;padding-top:5px">📝 ' + escapeHtml(item.fullDescription.substring(0, 80)) + (item.fullDescription.length > 80 ? '...' : '') + '</div>' : '') +
-            '<div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
-            (hasPermission('all') ? '<button onclick="event.stopPropagation();adjustInventoryQty(\'' + item.id + '\',-1)" class="qty-btn" style="background:var(--danger);color:white">-</button>' : '') +
-            '<span>' + qty + ' ' + escapeHtml(item.unit || '') + '</span>' +
-            (hasPermission('all') ? '<button onclick="event.stopPropagation();adjustInventoryQty(\'' + item.id + '\',1)" class="qty-btn" style="background:var(--success);color:white">+</button>' : '') +
-            '</div>' +
-            (hasPermission('all') ? '<button onclick="event.stopPropagation();confirmDelete(\'inventoryItems\',\'' + item.id + '\')" class="save-btn" style="margin:10px 0 0 0;background:#fee2e2;color:var(--danger)">🗑️ <span class="i18n-label" data-en="Delete" data-ar="حذف"></span></button>' : '') +
-            '</div>';
+
+            (item.fullDescription && item.fullDescription !== item.name ? '<div class="ems-icard-desc">' + escapeHtml(item.fullDescription.substring(0, 90)) + (item.fullDescription.length > 90 ? '…' : '') + '</div>' : '') +
+
+            (canAdminInv ?
+            '<div class="ems-icard-foot" onclick="event.stopPropagation()">' +
+              '<div class="ems-icard-qtyctrl">' +
+                '<button type="button" class="ems-iq-btn minus" onclick="adjustInventoryQty(\'' + item.id + '\',-1)" title="خصم 1">−</button>' +
+                '<strong>' + qty + ' ' + escapeHtml(item.unit || '') + '</strong>' +
+                '<button type="button" class="ems-iq-btn plus" onclick="adjustInventoryQty(\'' + item.id + '\',1)" title="إضافة 1">+</button>' +
+              '</div>' +
+              '<div class="ems-icard-acts">' +
+                '<button type="button" class="ems-iq-btn edit" onclick="editInventoryItem(\'' + item.id + '\')" title="تعديل">✏️</button>' +
+                '<button type="button" class="ems-iq-btn del" onclick="confirmDelete(\'inventoryItems\',\'' + item.id + '\')" title="حذف">🗑️</button>' +
+              '</div>' +
+            '</div>' : '') +
+        '</div>';
     }).join('');
-    if (!filtered.length) container.innerHTML = '<div class="empty-state">لا توجد أصناف</div>';
     updateBellCounter();
 }
 
@@ -26341,73 +26856,159 @@ function renderSitesDashboard() {
     var listEl = document.getElementById('sites-dashboard-list');
     if (!summaryEl || !listEl) return;
 
-    var equipmentData = getVisibleEquipment();
-    var search = document.getElementById('search-site') ? document.getElementById('search-site').value.trim() : '';
+    var equipmentList = getVisibleEquipment();
+    var search = (document.getElementById('search-site') ? document.getElementById('search-site').value.trim() : '').toLowerCase();
+    var statusFilt = window.__emsSitesStatusFilter || 'all';
+    var sortBy = (document.getElementById('ems-sites-sort-select') || {}).value || 'overdue';
 
-    var sitesMap = computeSitesStats(equipmentData);
-    var sites = Object.values(sitesMap);
+    var sitesMap = computeSitesStats(equipmentList);
+    var allSites = Object.values(sitesMap);
+    window.__emsLastSitesList = allSites;
+
+    // Enrich owned vs rented count (read-only display metric)
+    allSites.forEach(function(s) {
+        s.owned = 0; s.rented = 0;
+        (s.equipment || []).forEach(function(eq) {
+            if (eq.ownership === 'إيجار') s.rented++; else s.owned++;
+        });
+    });
+
+    var sites = allSites.slice();
     if (search) {
-        sites = sites.filter(function(s) { return s.name.includes(search); });
+        sites = sites.filter(function(s) { return (s.name || '').toLowerCase().indexOf(search) !== -1; });
     }
+    if (statusFilt === 'overdue') sites = sites.filter(function(s) { return s.overdue > 0; });
+    else if (statusFilt === 'soon') sites = sites.filter(function(s) { return s.overdue === 0 && s.soon > 0; });
+    else if (statusFilt === 'ok') sites = sites.filter(function(s) { return s.overdue === 0 && s.soon === 0; });
+    else if (statusFilt === 'stopped') sites = sites.filter(function(s) { return s.stopped > 0; });
 
-    // ملخص عام في الأعلى
-    var totalSites = Object.keys(sitesMap).length;
-    var totalEquipment = equipmentData.length;
-    var totalOverdueAll = sites.reduce(function(sum, s) { return sum + s.overdue; }, 0);
-    var totalSoonAll = sites.reduce(function(sum, s) { return sum + s.soon; }, 0);
+    // Global KPIs
+    var totalSites = allSites.length;
+    var totalEquipment = equipmentList.length;
+    var totalWorking = allSites.reduce(function(sum, s) { return sum + (s.working || 0); }, 0);
+    var totalOverdueAll = allSites.reduce(function(sum, s) { return sum + s.overdue; }, 0);
+    var totalSoonAll = allSites.reduce(function(sum, s) { return sum + s.soon; }, 0);
+    var readyPct = totalEquipment ? Math.round((totalWorking / totalEquipment) * 100) : 0;
+    var avgCompliance = totalSites ? Math.round(allSites.reduce(function(sum, s) { return sum + (s.complianceRate || 0); }, 0) / totalSites) : 0;
+
     summaryEl.innerHTML =
-        '<div class="stat-card" style="flex:1"><div class="stat-number">' + totalSites + '</div><div class="stat-label">موقع 🏢</div></div>' +
-        '<div class="stat-card" style="flex:1"><div class="stat-number">' + totalEquipment + '</div><div class="stat-label">معدة 🚜</div></div>' +
-        '<div class="stat-card" style="flex:1"><div class="stat-number" style="color:var(--danger)">' + totalOverdueAll + '</div><div class="stat-label">متأخرة ⚠️</div></div>' +
-        '<div class="stat-card" style="flex:1"><div class="stat-number" style="color:var(--warning)">' + totalSoonAll + '</div><div class="stat-label">قريبة 🟡</div></div>';
+        '<button type="button" class="ems-skpi k-navy" onclick="window.emsSitesSetFilter(\'all\')"><span class="sv">' + totalSites + '</span><span class="sl">🏢 إجمالي المواقع</span></button>' +
+        '<div class="ems-skpi k-teal"><span class="sv">' + totalEquipment + '</span><span class="sl">🚜 إجمالي المعدات</span></div>' +
+        '<div class="ems-skpi k-ok"><span class="sv">' + totalWorking + ' <small>(' + readyPct + '%)</small></span><span class="sl">✅ تعمل الآن</span></div>' +
+        '<button type="button" class="ems-skpi k-bad" onclick="window.emsSitesSetFilter(\'overdue\')"><span class="sv">' + totalOverdueAll + '</span><span class="sl">⚠️ صيانة متأخرة</span></button>' +
+        '<button type="button" class="ems-skpi k-warn" onclick="window.emsSitesSetFilter(\'soon\')"><span class="sv">' + totalSoonAll + '</span><span class="sl">🟡 صيانة قريبة</span></button>' +
+        '<div class="ems-skpi k-comp"><span class="sv">' + avgCompliance + '%</span><span class="sl">📈 متوسط الالتزام</span></div>';
 
-    if (sites.length === 0) {
-        listEl.innerHTML = '<div class="empty-state">لا توجد مواقع لعرضها</div>';
-        return;
-    }
-
+    // Sync view toggle active state
     var cardsBtn = document.getElementById('sites-mode-cards-btn');
     var kpiBtn = document.getElementById('sites-mode-kpi-btn');
     if (cardsBtn && kpiBtn) {
-        cardsBtn.style.opacity = sitesViewMode === 'cards' ? '1' : '0.55';
-        kpiBtn.style.opacity = sitesViewMode === 'kpi' ? '1' : '0.55';
+        cardsBtn.classList.toggle('active', sitesViewMode === 'cards');
+        kpiBtn.classList.toggle('active', sitesViewMode === 'kpi');
+        cardsBtn.style.opacity = '1';
+        kpiBtn.style.opacity = '1';
     }
+    document.querySelectorAll('#ems-sites-status-pills .ems-sp-pill').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-sfilt') === statusFilt);
+    });
 
-    if (sitesViewMode === 'kpi') {
-        renderSitesKpiTable(sites, listEl);
+    if (sites.length === 0) {
+        listEl.classList.remove('ems-sites-table-mode');
+        listEl.innerHTML = '<div class="empty-state ems-empty-pro"><div style="font-size:36px;margin-bottom:8px">🏢</div><div style="font-weight:800;margin-bottom:4px">لا توجد مواقع مطابقة</div><div style="font-size:12px;opacity:.75;margin-bottom:12px">جرّب مسح البحث أو تغيير الفلتر</div><button type="button" class="ems-pill-btn" onclick="window.emsSitesResetFilters()">إعادة ضبط الفلاتر</button></div>';
         return;
     }
 
-    // ترتيب: الأكثر تأخرًا في الصيانة في الأعلى
+    // Apply sort
     sites.sort(function(a, b) {
+        if (sortBy === 'total') return b.total - a.total;
+        if (sortBy === 'compliance_asc') return a.complianceRate - b.complianceRate;
+        if (sortBy === 'compliance_desc') return b.complianceRate - a.complianceRate;
+        if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '', 'ar');
         if (b.overdue !== a.overdue) return b.overdue - a.overdue;
         if (b.soon !== a.soon) return b.soon - a.soon;
         return b.total - a.total;
     });
 
+    if (sitesViewMode === 'kpi') {
+        listEl.classList.add('ems-sites-table-mode');
+        renderSitesKpiTable(sites, listEl);
+        return;
+    }
+    listEl.classList.remove('ems-sites-table-mode');
+
     var html = '';
     sites.forEach(function(s) {
-        var statusDot, statusColor, statusText;
-        if (s.overdue > 0) { statusDot = '🔴'; statusColor = 'var(--danger)'; statusText = 'يحتاج متابعة فورية'; }
-        else if (s.soon > 0) { statusDot = '🟡'; statusColor = 'var(--warning)'; statusText = 'صيانات قريبة'; }
-        else { statusDot = '🟢'; statusColor = 'var(--success)'; statusText = 'الحالة سليمة'; }
+        var stateCls, statusDot, statusText;
+        if (s.overdue > 0) { stateCls = 'is-bad'; statusDot = '🔴'; statusText = 'يحتاج متابعة فورية'; }
+        else if (s.soon > 0) { stateCls = 'is-warn'; statusDot = '🟡'; statusText = 'صيانات قريبة'; }
+        else { stateCls = 'is-ok'; statusDot = '🟢'; statusText = 'الحالة سليمة'; }
 
-        html += '<div class="equipment-card site-dashboard-card" data-site="' + escapeHtml(s.name) + '" style="cursor:pointer;margin-bottom:10px;padding:14px;border-right:4px solid ' + statusColor + '">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-            '<div style="font-weight:800;font-size:15px;color:var(--primary)"><span class="c-ico">' + statusDot + '</span> ' + escapeHtml(s.name) + '</div>' +
-            '<span style="font-size:11px;color:' + statusColor + ';font-weight:700">' + statusText + '</span>' +
+        var compClr = s.complianceRate >= 90 ? '#059669' : (s.complianceRate >= 70 ? '#d97706' : '#dc2626');
+        var t = Math.max(1, s.total);
+        var pWork = Math.round((s.working / t) * 100);
+        var pStop = Math.round((s.stopped / t) * 100);
+        var pOver = Math.round((s.overdue / t) * 100);
+        var pSoon = Math.max(0, Math.min(100 - pWork - pStop - pOver, Math.round((s.soon / t) * 100)));
+
+        html += '<div class="equipment-card site-dashboard-card ems-scard ' + stateCls + '" data-site="' + escapeHtml(s.name) + '">' +
+          '<div class="ems-scard-head">' +
+            '<div class="ems-scard-titlewrap">' +
+              '<div class="ems-scard-title"><span>' + statusDot + '</span><span>' + escapeHtml(s.name) + '</span></div>' +
+              '<div class="ems-scard-sub">' +
+                '<span class="ems-scard-status ' + stateCls + '">' + statusText + '</span>' +
+                '<span class="ems-rcard-chip">🔑 ملك ' + s.owned + '</span>' +
+                (s.rented > 0 ? '<span class="ems-rcard-chip">📋 إيجار ' + s.rented + '</span>' : '') +
+              '</div>' +
             '</div>' +
-            '<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#475569;margin-bottom:8px">' +
-            '<span>🚜 إجمالي: <b>' + s.total + '</b></span>' +
-            '<span style="color:var(--success)">✅ يعمل: <b>' + s.working + '</b></span>' +
-            '<span style="color:var(--danger)">⚠️ متأخرة: <b>' + s.overdue + '</b></span>' +
-            '<span style="color:var(--warning)">🟡 قريبة: <b>' + s.soon + '</b></span>' +
-            '<span style="color:#64748b">⛔ متوقفة: <b>' + s.stopped + '</b></span>' +
+            '<div class="ems-scard-comp" style="color:' + compClr + '">' +
+              '<strong>' + s.complianceRate + '%</strong>' +
+              '<span>الالتزام</span>' +
             '</div>' +
-            '<button class="site-layout-open-btn" data-site="' + escapeHtml(s.name) + '" style="width:100%;background:#eff6ff;color:#0369a1;border:1px solid #bfdbfe;border-radius:10px;padding:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">🗺️ مخطط الموقع</button>' +
-            '</div>';
+          '</div>' +
+
+          '<div class="ems-scard-bar" title="توزيع حالات المعدات">' +
+            (pWork > 0 ? '<i class="seg-ok" style="width:' + pWork + '%"></i>' : '') +
+            (pSoon > 0 ? '<i class="seg-warn" style="width:' + pSoon + '%"></i>' : '') +
+            (pOver > 0 ? '<i class="seg-bad" style="width:' + pOver + '%"></i>' : '') +
+            (pStop > 0 ? '<i class="seg-stop" style="width:' + pStop + '%"></i>' : '') +
+          '</div>' +
+
+          '<div class="ems-scard-metrics">' +
+            '<div class="ems-smet"><span class="v">' + s.total + '</span><span class="l">إجمالي</span></div>' +
+            '<div class="ems-smet ok"><span class="v">' + s.working + '</span><span class="l">يعمل</span></div>' +
+            '<div class="ems-smet bad"><span class="v">' + s.overdue + '</span><span class="l">متأخرة</span></div>' +
+            '<div class="ems-smet warn"><span class="v">' + s.soon + '</span><span class="l">قريبة</span></div>' +
+            '<div class="ems-smet stop"><span class="v">' + s.stopped + '</span><span class="l">متوقفة</span></div>' +
+          '</div>' +
+
+          '<div class="ems-scard-info">' +
+            '<span>🔧 مكتمل (90 يوم): <b>' + s.completedMaint90 + '</b></span>' +
+            '<span>⏱️ متوسط المتبقي: <b>' + s.avgRemaining + ' س</b></span>' +
+          '</div>' +
+
+          '<div class="ems-scard-foot">' +
+            '<button type="button" class="site-layout-open-btn ems-sbtn" data-site="' + escapeHtml(s.name) + '">🗺️ مخطط الموقع</button>' +
+            '<button type="button" class="ems-sbtn primary" data-open-eq="' + escapeHtml(s.name) + '">🚜 معدات الموقع</button>' +
+            '<button type="button" class="ems-sbtn icon" data-copy-site="' + escapeHtml(s.name) + '" title="نسخ ملخص الموقع">📋</button>' +
+          '</div>' +
+        '</div>';
     });
     listEl.innerHTML = html;
+
+    function openSiteEquipment(siteName) {
+        switchView('equipment');
+        setTimeout(function() {
+            var locEl = document.getElementById('location-filter');
+            if (locEl) {
+                var hasOption = Array.from(locEl.options).some(function(o) { return o.value === siteName; });
+                if (!hasOption && siteName !== 'غير محدد') {
+                    locEl.innerHTML += '<option value="' + escapeHtml(siteName) + '">' + escapeHtml(siteName) + '</option>';
+                }
+                locEl.value = (siteName === 'غير محدد') ? '' : siteName;
+            }
+            refreshUI();
+        }, 50);
+    }
 
     setTimeout(function() {
         document.querySelectorAll('.site-layout-open-btn').forEach(function(btn) {
@@ -26416,55 +27017,62 @@ function renderSitesDashboard() {
                 openSiteLayoutModal(btn.dataset.site);
             };
         });
-        document.querySelectorAll('.site-dashboard-card').forEach(function(card) {
-            card.onclick = function() {
-                var siteName = card.dataset.site;
-                switchView('equipment');
-                setTimeout(function() {
-                    var locEl = document.getElementById('location-filter');
-                    if (locEl) {
-                        var hasOption = Array.from(locEl.options).some(function(o) { return o.value === siteName; });
-                        if (!hasOption && siteName !== 'غير محدد') {
-                            locEl.innerHTML += '<option value="' + escapeHtml(siteName) + '">' + escapeHtml(siteName) + '</option>';
-                        }
-                        locEl.value = (siteName === 'غير محدد') ? '' : siteName;
-                    }
-                    refreshUI();
-                }, 50);
+        document.querySelectorAll('[data-open-eq]').forEach(function(btn) {
+            btn.onclick = function(e) {
+                e.stopPropagation();
+                openSiteEquipment(btn.getAttribute('data-open-eq'));
             };
+        });
+        document.querySelectorAll('[data-copy-site]').forEach(function(btn) {
+            btn.onclick = function(e) {
+                e.stopPropagation();
+                var name = btn.getAttribute('data-copy-site');
+                var st = sitesMap[name];
+                if (!st) return;
+                var txt = '🏢 *ملخص موقع: ' + st.name + '*\n🚜 الإجمالي: ' + st.total + ' (ملك: ' + st.owned + ' | إيجار: ' + st.rented + ')\n✅ تعمل: ' + st.working + ' | ⛔ متوقفة: ' + st.stopped + '\n⚠️ متأخرة: ' + st.overdue + ' | 🟡 قريبة: ' + st.soon + '\n📈 الالتزام بالصيانة: ' + st.complianceRate + '%\n🔧 مكتمل آخر 90 يوم: ' + st.completedMaint90;
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function() { showToast('✅ تم نسخ ملخص الموقع', 'success'); });
+                else showToast(txt, 'info');
+            };
+        });
+        document.querySelectorAll('.site-dashboard-card').forEach(function(card) {
+            card.onclick = function() { openSiteEquipment(card.dataset.site); };
         });
     }, 0);
 }
 
-// جدول مقارنة الأداء بين المواقع (KPIs) - الأسوأ أداءً يظهر أولاً
+// جدول مقارنة الأداء بين المواقع (KPIs) — تصميم مؤسسي متجاوب ومتوافق مع الوضع الليلي
 function renderSitesKpiTable(sites, listEl) {
-    var sorted = sites.slice().sort(function(a, b) { return a.complianceRate - b.complianceRate; });
-    var rowsHtml = sorted.map(function(s) {
-        var color = s.complianceRate >= 90 ? 'var(--success)' : (s.complianceRate >= 70 ? 'var(--warning)' : 'var(--danger)');
-        return '<tr class="kpi-site-row" data-site="' + escapeHtml(s.name) + '" style="cursor:pointer;border-bottom:1px solid #eef2f7">' +
-            '<td style="padding:8px 6px;font-weight:700;color:var(--primary)">' + escapeHtml(s.name) + '</td>' +
-            '<td style="padding:8px 6px;text-align:center">' + s.total + '</td>' +
-            '<td style="padding:8px 6px;text-align:center;font-weight:800;color:' + color + '">' + s.complianceRate + '%</td>' +
-            '<td style="padding:8px 6px;text-align:center;color:var(--danger)">' + s.overdue + '</td>' +
-            '<td style="padding:8px 6px;text-align:center">' + s.completedMaint90 + '</td>' +
-            '<td style="padding:8px 6px;text-align:center">' + s.avgRemaining + ' س</td>' +
+    var rowsHtml = sites.map(function(s) {
+        var clr = s.complianceRate >= 90 ? '#059669' : (s.complianceRate >= 70 ? '#d97706' : '#dc2626');
+        return '<tr class="kpi-site-row" data-site="' + escapeHtml(s.name) + '">' +
+            '<td class="st-name">🏢 ' + escapeHtml(s.name) + '</td>' +
+            '<td style="text-align:center;font-weight:700">' + s.total + '</td>' +
+            '<td style="text-align:center">' + s.owned + ' / ' + s.rented + '</td>' +
+            '<td style="text-align:center;color:#059669;font-weight:700">' + s.working + '</td>' +
+            '<td style="text-align:center;color:#64748b">' + s.stopped + '</td>' +
+            '<td><div class="ems-st-prog"><div class="bar"><i style="width:' + s.complianceRate + '%;background:' + clr + '"></i></div><b style="color:' + clr + '">' + s.complianceRate + '%</b></div></td>' +
+            '<td style="text-align:center;font-weight:800;color:' + (s.overdue > 0 ? '#dc2626' : '#64748b') + '">' + s.overdue + '</td>' +
+            '<td style="text-align:center;color:#d97706;font-weight:700">' + s.soon + '</td>' +
+            '<td style="text-align:center">' + s.completedMaint90 + '</td>' +
+            '<td style="text-align:center">' + s.avgRemaining + ' س</td>' +
             '</tr>';
     }).join('');
 
     listEl.innerHTML =
-        '<div style="background:#fff;border-radius:14px;overflow-x:auto;box-shadow:0 1px 3px rgba(0,0,0,0.05)">' +
-        '<table style="width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap">' +
-        '<thead><tr style="background:#f8fafc;border-bottom:2px solid #e2e8f0">' +
-        '<th style="padding:8px 6px;text-align:right">الموقع</th>' +
-        '<th style="padding:8px 6px">إجمالي المعدات</th>' +
-        '<th style="padding:8px 6px">نسبة الالتزام</th>' +
-        '<th style="padding:8px 6px">متأخرة الآن</th>' +
-        '<th style="padding:8px 6px">صيانات مكتملة (90 يوم)</th>' +
-        '<th style="padding:8px 6px">متوسط الساعات المتبقية</th>' +
+        '<div class="ems-table-wrap"><table class="ems-table ems-sites-table">' +
+        '<thead><tr>' +
+        '<th>الموقع</th>' +
+        '<th style="text-align:center">الإجمالي</th>' +
+        '<th style="text-align:center">ملك/إيجار</th>' +
+        '<th style="text-align:center">تعمل</th>' +
+        '<th style="text-align:center">متوقفة</th>' +
+        '<th>نسبة الالتزام</th>' +
+        '<th style="text-align:center">متأخرة</th>' +
+        '<th style="text-align:center">قريبة</th>' +
+        '<th style="text-align:center">مكتمل (90ي)</th>' +
+        '<th style="text-align:center">متوسط المتبقي</th>' +
         '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
-        '<div style="font-size:10.5px;color:#94a3b8;margin-top:8px;line-height:1.6">' +
-        '💡 <b>نسبة الالتزام</b> = نسبة المعدات غير المتأخرة في الصيانة بالموقع. الترتيب من الأقل التزامًا للأعلى لتسهيل متابعة المواقع المتعثرة أولًا.' +
-        '</div>';
+        '<div class="ems-sites-hint">💡 <b>نسبة الالتزام</b> = نسبة المعدات غير المتأخرة في الصيانة بالموقع. انقر على أي صف لعرض معدات الموقع مباشرةً.</div>';
 
     setTimeout(function() {
         document.querySelectorAll('.kpi-site-row').forEach(function(row) {
@@ -39421,10 +40029,7 @@ document.addEventListener('DOMContentLoaded', function() {
       '<div class="ems-inv-stat"><div class="v" style="color:#dc2626">' + outCount + '</div><div class="l">🔴 ' + rl('Out of Stock', 'نفذ من المخزن') + '</div></div>' +
     '</div>';
   }
-  setInterval(function() {
-    var inv = document.getElementById('view-inventory');
-    if (inv && inv.style.display !== 'none') updateInventorySummary();
-  }, 2500);
+  /* Summary strip now rendered directly inside renderInventory() */
 
   /* ═══════════════ Mount Reusable Overlays ═══════════════ */
   function ensureOverlays() {
@@ -41957,5 +42562,152 @@ function eimpFilterCat(cat) {
 }
 window.eimpFilterCat = eimpFilterCat;
 </script>
+
+
+<script id="ems-sites-inv-v20-js">
+(function() {
+  'use strict';
+  window.__emsSitesStatusFilter = 'all';
+  window.__emsInvStockFilter = 'all';
+
+  /* ── Sites Helpers ── */
+  window.emsSitesSetFilter = function(f) {
+    window.__emsSitesStatusFilter = f || 'all';
+    if (typeof renderSitesDashboard === 'function') renderSitesDashboard();
+  };
+  window.emsSitesResetFilters = function() {
+    window.__emsSitesStatusFilter = 'all';
+    var s = document.getElementById('search-site'); if (s) s.value = '';
+    var so = document.getElementById('ems-sites-sort-select'); if (so) so.value = 'overdue';
+    if (typeof renderSitesDashboard === 'function') renderSitesDashboard();
+  };
+  window.emsSitesExportExcel = function() {
+    var list = window.__emsLastSitesList || [];
+    if (!list.length) { showToast('لا توجد مواقع للتصدير', 'warning'); return; }
+    var rows = list.map(function(s, i) {
+      return {
+        '#': i + 1,
+        'الموقع': s.name,
+        'إجمالي المعدات': s.total,
+        'ملك': s.owned || 0,
+        'إيجار': s.rented || 0,
+        'يعمل': s.working,
+        'متوقف': s.stopped,
+        'صيانة متأخرة': s.overdue,
+        'صيانة قريبة': s.soon,
+        'نسبة الالتزام %': s.complianceRate,
+        'صيانات مكتملة (90 يوم)': s.completedMaint90,
+        'متوسط الساعات المتبقية': s.avgRemaining
+      };
+    });
+    var fname = 'EMS_Sites_' + new Date().toISOString().slice(0, 10);
+    if (window.XLSX && XLSX.utils && XLSX.writeFile) {
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Sites');
+      XLSX.writeFile(wb, fname + '.xlsx');
+      showToast('✅ تم تصدير تقرير المواقع إلى Excel', 'success');
+    } else {
+      var hdr = Object.keys(rows[0]);
+      var csv = '\uFEFF' + [hdr.join(',')].concat(rows.map(function(r){ return hdr.map(function(h){ return '"' + String(r[h]).replace(/"/g,'""') + '"'; }).join(','); })).join('\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = fname + '.csv';
+      a.click();
+      showToast('✅ تم تصدير CSV', 'success');
+    }
+  };
+  window.emsSitesShareWhatsApp = function() {
+    var list = (window.__emsLastSitesList || []).slice().sort(function(a, b) { return b.overdue - a.overdue; });
+    if (!list.length) { showToast('لا توجد مواقع لمشاركتها', 'warning'); return; }
+    var lines = ['🏢 *ملخص حالة المواقع*', '📅 ' + new Date().toISOString().slice(0, 10), '────────────────'];
+    list.slice(0, 15).forEach(function(s) {
+      var dot = s.overdue > 0 ? '🔴' : s.soon > 0 ? '🟡' : '🟢';
+      lines.push(dot + ' *' + s.name + '*: ' + s.total + ' معدة | يعمل: ' + s.working + ' | متأخرة: ' + s.overdue + ' | التزام: ' + s.complianceRate + '%');
+    });
+    var txt = lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function() { showToast('✅ تم نسخ ملخص المواقع لواتساب', 'success'); });
+    else showToast(txt, 'info');
+  };
+
+  /* ── Inventory Helpers ── */
+  window.emsInvPickCat = function(cat) {
+    var sel = document.getElementById('category-filter');
+    if (sel) sel.value = cat;
+    window.emsInvSyncCatChips(true);
+    if (typeof renderInventory === 'function') renderInventory();
+  };
+  window.emsInvSyncCatChips = function(skipRender) {
+    var sel = document.getElementById('category-filter');
+    var val = sel ? sel.value : 'all';
+    document.querySelectorAll('#ems-inv-cat-chips .ems-ip-chip').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-cat') === val);
+    });
+    if (!skipRender && typeof renderInventory === 'function') renderInventory();
+  };
+  window.emsInvPickStock = function(stk) {
+    window.__emsInvStockFilter = stk || 'all';
+    document.querySelectorAll('#ems-inv-stock-chips .ems-ip-chip').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-stk') === window.__emsInvStockFilter);
+    });
+    if (typeof renderInventory === 'function') renderInventory();
+  };
+  window.emsInvSetViewMode = function(mode) {
+    try { localStorage.setItem('ems_inv_view_mode', mode === 'table' ? 'table' : 'cards'); } catch (e) {}
+    if (typeof renderInventory === 'function') renderInventory();
+  };
+  window.emsInvResetFilters = function() {
+    window.__emsInvStockFilter = 'all';
+    var q = document.getElementById('search-inventory'); if (q) q.value = '';
+    var c = document.getElementById('category-filter'); if (c) c.value = 'all';
+    var so = document.getElementById('ems-inv-sort-select'); if (so) so.value = 'default';
+    window.emsInvSyncCatChips(true);
+    document.querySelectorAll('#ems-inv-stock-chips .ems-ip-chip').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-stk') === 'all');
+    });
+    if (typeof renderInventory === 'function') renderInventory();
+  };
+  window.emsInvCopyPart = function(partNo) {
+    if (!partNo) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(partNo).then(function() { showToast('📋 تم نسخ رقم القطعة: ' + partNo, 'success'); });
+  };
+  window.emsInvExportShortageOrder = function() {
+    var items = Array.isArray(inventoryItems) ? inventoryItems : [];
+    var low = items.filter(function(i) { return (parseFloat(i.qty) || 0) <= (parseFloat(i.minQty) || 0); });
+    if (!low.length) { showToast('🎉 لا توجد نواقص حاليًا في المخزن!', 'success'); return; }
+    var rows = low.map(function(i, idx) {
+      var q = parseFloat(i.qty) || 0, m = parseFloat(i.minQty) || 0, p = parseFloat(i.price) || 0;
+      var suggest = Math.max(1, Math.ceil((m > 0 ? m * 2 : 5) - q));
+      return {
+        '#': idx + 1,
+        'اسم الصنف': i.name || '',
+        'رقم القطعة': i.partNo || '',
+        'التصنيف': i.category || '',
+        'الوحدة': i.unit || '',
+        'المتاح حاليًا': q,
+        'الحد الأدنى': m,
+        'كمية مقترحة للطلب': suggest,
+        'سعر الوحدة': p,
+        'التكلفة التقديرية': Math.round(suggest * p)
+      };
+    });
+    var fname = 'EMS_Shortage_Order_' + new Date().toISOString().slice(0, 10);
+    if (window.XLSX && XLSX.utils && XLSX.writeFile) {
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Shortage_Order');
+      XLSX.writeFile(wb, fname + '.xlsx');
+      showToast('✅ تم تصدير طلب شراء ' + rows.length + ' صنف ناقص', 'success');
+    } else {
+      var hdr = Object.keys(rows[0]);
+      var csv = '\uFEFF' + [hdr.join(',')].concat(rows.map(function(r){ return hdr.map(function(h){ return '"' + String(r[h]).replace(/"/g,'""') + '"'; }).join(','); })).join('\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = fname + '.csv';
+      a.click();
+      showToast('✅ تم تصدير طلب الشراء CSV', 'success');
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
